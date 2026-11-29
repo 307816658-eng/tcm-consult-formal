@@ -97,7 +97,7 @@ function classifyUpstreamFailure(status, rawText, parsedJson) {
     return {
       httpStatus: 429,
       code: 'RATE_LIMIT',
-      message: 'AI 服务正在限流，请稍后重试或进入演示模式',
+      message: 'AI 服务繁忙，系统正在为您自动重试，请稍候',
     };
   }
 
@@ -204,7 +204,7 @@ export async function onRequest(context) {
         {
           ok: false,
           code: 'NO_KEY',
-          message: '后端未配置 Key，请等待管理员配置或使用演示模式',
+          message: 'AI 服务配置不完整，请联系管理员',
         },
         503,
         originHeader
