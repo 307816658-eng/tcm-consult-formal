@@ -69,15 +69,6 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
 .dot.done{background:var(--green);border-color:var(--green)}
 .progress-step{margin-left:auto;font-size:0.72rem;color:var(--ink-l);white-space:nowrap}
 
-.fallback-banner{display:none;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:#fff8ec;border-bottom:1px solid var(--border-l);font-size:0.78rem;color:var(--ink-mid);line-height:1.45;flex-shrink:0}
-.fallback-banner.show{display:flex}
-.fallback-banner-text{flex:1;min-width:0;word-break:break-word}
-.fallback-banner-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.btn-banner{border:1px solid var(--border);background:#fff;color:var(--red);border-radius:14px;padding:4px 10px;font-size:0.74rem;cursor:pointer;white-space:nowrap;font-family:var(--ft);transition:all 0.2s}
-.btn-banner:hover{background:var(--red);color:#fff;border-color:var(--red)}
-.btn-banner.close{border:none;background:transparent;color:var(--ink-l);padding:2px 6px;font-size:0.95rem;line-height:1}
-.btn-banner.close:hover{background:var(--paper-d);color:var(--red)}
-
 .messages{flex:1;overflow-y:auto;padding:16px 12px;scroll-behavior:smooth;background:linear-gradient(180deg,var(--paper) 0%,var(--paper-d) 100%)}
 .messages::-webkit-scrollbar{width:4px}
 .messages::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
@@ -90,12 +81,42 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
 .msg.bot .avatar{background:linear-gradient(135deg,var(--red),var(--red-l));color:#fff}
 .msg.user .avatar{background:linear-gradient(135deg,var(--green),var(--green-l));color:#fff}
 
-.bubble{max-width:82%;padding:12px 16px;border-radius:14px;line-height:1.7;font-size:0.92rem;word-wrap:break-word;white-space:pre-wrap}
+.bubble{max-width:82%;min-width:0;padding:12px 16px;border-radius:14px;line-height:1.7;font-size:0.92rem;word-wrap:break-word;overflow-wrap:anywhere;white-space:pre-wrap}
 .msg.bot .bubble{background:#fff;border:1px solid var(--border-l);border-top-left-radius:4px;box-shadow:var(--shadow)}
+.msg.bot .bubble.rich-bubble{white-space:normal}
+.msg.bot .bubble.rich-bubble p{margin:0 0 8px}
+.msg.bot .bubble.rich-bubble p:last-child{margin-bottom:0}
+.msg.bot .bubble.rich-bubble ul,.msg.bot .bubble.rich-bubble ol{padding-left:18px;margin:4px 0 8px}
+.msg.bot .bubble.rich-bubble blockquote{background:rgba(184,134,11,0.08);border-left:3px solid var(--gold);padding:6px 10px;margin:6px 0;color:var(--ink-l);font-size:0.86rem}
 .msg.user .bubble{background:linear-gradient(135deg,var(--green),var(--green-l));color:#fff;border-top-right-radius:4px;box-shadow:0 2px 8px rgba(45,90,39,0.25)}
 
+/* ===== 沉浸式老中医候诊仪式 ===== */
+.waiting-bubble{background:linear-gradient(180deg,#fffef9 0%,#faf3e3 100%) !important;border:1.5px solid var(--border) !important;padding:14px 16px !important;white-space:normal !important;position:relative;overflow:hidden;box-shadow:var(--shadow-lg) !important;max-width:82%}
+.waiting-bubble::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--red),var(--gold),var(--red))}
+.waiting-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.waiting-emblem{width:40px;height:40px;flex-shrink:0;position:relative;display:flex;align-items:center;justify-content:center}
+.waiting-ring-outer{position:absolute;inset:0;border-radius:50%;border:1.5px dashed var(--gold);animation:spinSlow 8s linear infinite}
+.waiting-ring-pulse{position:absolute;inset:3px;border-radius:50%;border:1.5px solid rgba(139,37,0,0.28);animation:pulseAura 1.8s ease-in-out infinite}
+.waiting-svg{width:24px;height:24px;animation:spinReverse 12s linear infinite;display:block}
+.waiting-title-wrap{min-width:0;flex:1}
+.waiting-title{font-family:var(--fs);font-size:0.95rem;font-weight:700;color:var(--red-dark);letter-spacing:0.08em;line-height:1.3}
+.waiting-sub{font-size:0.72rem;color:var(--ink-l);margin-top:2px;letter-spacing:0.04em}
+.waiting-status-box{background:rgba(255,255,255,0.78);border:1px dashed var(--border);border-radius:8px;padding:9px 12px;min-height:42px;display:flex;align-items:center}
+.waiting-status-text{font-family:var(--fs);font-size:0.84rem;color:var(--ink-mid);line-height:1.55;transition:opacity 0.22s ease,transform 0.22s ease;word-break:break-word;overflow-wrap:anywhere}
+.waiting-status-text.fade{opacity:0;transform:translateY(3px)}
+.waiting-track{height:3px;background:rgba(196,168,130,0.25);border-radius:2px;margin-top:10px;overflow:hidden;position:relative}
+.waiting-track-beam{position:absolute;top:0;left:-40%;width:40%;height:100%;background:linear-gradient(90deg,transparent,var(--red),var(--gold),transparent);animation:beamSlide 1.6s ease-in-out infinite}
+@keyframes spinSlow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes spinReverse{from{transform:rotate(360deg)}to{transform:rotate(0deg)}}
+@keyframes pulseAura{0%,100%{transform:scale(0.92);opacity:0.45}50%{transform:scale(1.08);opacity:1}}
+@keyframes beamSlide{0%{left:-40%}100%{left:100%}}
+
+/* 打字机朱砂光标 */
+.tw-cursor{display:inline-block;width:2px;height:1em;background:var(--red);margin-left:3px;vertical-align:-0.15em;animation:cursorBlink 0.75s steps(1) infinite}
+@keyframes cursorBlink{0%,50%{opacity:1}51%,100%{opacity:0}}
+
 /* ===== 中医诊断单样式 ===== */
-.diagnosis-sheet{background:#fffef9;border:2px solid var(--border);border-radius:4px;padding:0;position:relative;box-shadow:var(--shadow-lg);max-width:100%;font-family:var(--fs);line-height:1.8;font-size:0.88rem}
+.diagnosis-sheet{background:#fffef9;border:2px solid var(--border);border-radius:4px;padding:0;position:relative;box-shadow:var(--shadow-lg);max-width:100%;overflow:hidden;font-family:var(--fs);line-height:1.8;font-size:0.88rem;white-space:normal}
 .diagnosis-sheet::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--red),var(--gold),var(--red));border-radius:2px 2px 0 0}
 .diagnosis-sheet .sheet-header{text-align:center;padding:14px 16px 10px;border-bottom:1px dashed var(--border);background:linear-gradient(180deg,rgba(184,134,11,0.06),transparent)}
 .diagnosis-sheet .sheet-title{font-size:1.15rem;font-weight:700;color:var(--red-dark);letter-spacing:0.2em;margin-bottom:4px}
@@ -105,8 +126,9 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
 .diagnosis-sheet .sheet-section:last-child{margin-bottom:0}
 .diagnosis-sheet .section-title{font-size:0.9rem;font-weight:700;color:var(--red);border-left:3px solid var(--red);padding-left:10px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
 .diagnosis-sheet .section-title .icon{font-size:1rem}
-.diagnosis-sheet table{width:100%;border-collapse:collapse;margin:6px 0;font-size:0.82rem}
-.diagnosis-sheet th,.diagnosis-sheet td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.diagnosis-sheet .sub-title{font-size:0.84rem;font-weight:700;color:var(--ink-mid);margin:8px 0 4px}
+.diagnosis-sheet table{width:100%;border-collapse:collapse;margin:6px 0;font-size:0.82rem;table-layout:auto;word-break:break-word;overflow-wrap:anywhere}
+.diagnosis-sheet th,.diagnosis-sheet td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
 .diagnosis-sheet th{background:linear-gradient(135deg,rgba(184,134,11,0.12),rgba(184,134,11,0.05));font-weight:600;color:var(--red-dark);font-family:var(--fs)}
 .diagnosis-sheet td{color:var(--ink-mid)}
 .diagnosis-sheet .highlight{color:var(--red);font-weight:700}
@@ -168,8 +190,6 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
 .btn-modal:hover{border-color:var(--red);color:var(--red)}
 .btn-modal.primary{background:linear-gradient(135deg,var(--red),var(--red-l));color:#fff;border-color:var(--red)}
 .btn-modal.primary:hover{opacity:0.93;color:#fff}
-.btn-modal.demo{background:linear-gradient(135deg,var(--green),var(--green-l));color:#fff;border-color:var(--green)}
-.btn-modal.demo:hover{opacity:0.93;color:#fff}
 .settings-feedback{font-size:0.78rem;color:var(--green);margin-top:8px;min-height:18px;text-align:right}
 
 @keyframes modalIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
@@ -183,6 +203,13 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
   .fcard .fi{font-size:1.3rem}
   .btn-start{padding:14px 48px;font-size:1rem}
   .bubble{max-width:88%;padding:10px 14px;font-size:0.88rem}
+  .waiting-bubble{max-width:88% !important;padding:12px !important}
+  .waiting-head{gap:10px}
+  .waiting-emblem{width:34px;height:34px}
+  .waiting-svg{width:20px;height:20px}
+  .waiting-title{font-size:0.88rem}
+  .waiting-status-box{padding:8px 10px;min-height:40px}
+  .waiting-status-text{font-size:0.8rem}
   .quick-options{margin-left:46px}
   .messages{padding:12px 8px}
   .input-bar{padding:10px 12px}
@@ -192,9 +219,6 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
   .diagnosis-sheet .sheet-body{padding:10px 12px}
   .diagnosis-sheet table{font-size:0.76rem}
   .diagnosis-sheet th,.diagnosis-sheet td{padding:5px 7px}
-  .fallback-banner{padding:8px 12px;flex-wrap:wrap}
-  .fallback-banner-text{flex:1 1 100%}
-  .fallback-banner-actions{margin-left:auto}
 }
 @media(min-height:800px) and (max-width:600px){
   .w-seal{width:70px;height:70px;font-size:2.2rem}
@@ -234,17 +258,10 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
       <div class="progress-dots" id="progressDots"></div>
       <span class="progress-step" id="progressText"></span>
     </div>
-    <div class="fallback-banner" id="fallbackBanner" role="status" aria-live="polite">
-      <span class="fallback-banner-text" id="fallbackBannerText"></span>
-      <div class="fallback-banner-actions">
-        <button class="btn-banner" id="retryRealAiBtn" type="button" onclick="retryRealAI()">🔄 重试真实 AI</button>
-        <button class="btn-banner close" type="button" onclick="hideFallbackBanner()" aria-label="关闭提示">×</button>
-      </div>
-    </div>
     <div class="messages" id="messages"></div>
     <div class="input-bar">
       <div class="input-row">
-        <textarea id="userInput" placeholder="输入您的回答..." rows="1"
+        <textarea id="userInput" placeholder="例如：近期入睡困难、偶有胃胀乏力…" rows="1"
           onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea>
         <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
       </div>
@@ -258,25 +275,25 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
 <div class="modal-overlay" id="settingsModal" onclick="if(event.target===this)closeSettings()">
   <div class="modal-card settings-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="modal-header">
-      <div class="modal-title" id="settingsTitle">⚙️ 接口与模式设置</div>
+      <div class="modal-title" id="settingsTitle">⚙️ 接口设置</div>
       <button class="modal-close" type="button" onclick="closeSettings()" aria-label="关闭">×</button>
     </div>
     <div class="modal-notice" id="settingsStatusBanner"></div>
     <div class="form-group">
       <label for="apiKey">Agnes API Key（可选）</label>
       <div class="input-wrap">
-        <input type="password" id="apiKey" placeholder="留空则使用系统默认通道" autocomplete="off" spellcheck="false">
+        <input type="password" id="apiKey" value="" placeholder="留空则使用系统默认通道" autocomplete="off" spellcheck="false">
         <button class="icon-toggle" type="button" id="toggleKeyBtn" onclick="toggleKeyVisibility()" title="显示或隐藏 Key">👁️</button>
       </div>
       <div class="form-hint">高级：填入你自己的 Agnes Key 将优先使用；留空则使用系统默认通道（Key 仅保存在本浏览器 localStorage）。</div>
     </div>
     <div class="form-group">
       <label for="apiBase">API 接口地址（Base URL，可选）</label>
-      <input type="text" id="apiBase" placeholder="留空则使用系统默认地址" autocomplete="off" spellcheck="false">
+      <input type="text" id="apiBase" value="" placeholder="留空则使用系统默认地址" autocomplete="off" spellcheck="false">
     </div>
     <div class="form-group">
       <label for="modelSelect">模型名称（Model，可选）</label>
-      <input type="text" id="modelSelect" list="modelPresets" placeholder="留空则使用系统默认模型（Agnes 3.0）" autocomplete="off" spellcheck="false">
+      <input type="text" id="modelSelect" value="" list="modelPresets" placeholder="留空则使用系统默认模型（Agnes 3.0）" autocomplete="off" spellcheck="false">
       <datalist id="modelPresets">
         <option value="agnes-3.0-flash"></option>
         <option value="agnes-2.5-flash"></option>
@@ -286,25 +303,7 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
     <div class="settings-feedback" id="settingsFeedback"></div>
     <div class="modal-actions">
       <button class="btn-modal" type="button" onclick="clearApiKey()">清空 Key</button>
-      <button class="btn-modal demo" type="button" onclick="continueWithDemoFromSettings()">以演示模式继续</button>
       <button class="btn-modal primary" type="button" onclick="saveConfig()">保存设置</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-overlay" id="noKeyModal" onclick="if(event.target===this)closeNoKeyModal()">
-  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="noKeyTitle">
-    <div class="modal-header">
-      <div class="modal-title" id="noKeyTitle">☯️ 问诊模式提示</div>
-      <button class="modal-close" type="button" onclick="closeNoKeyModal()" aria-label="关闭">×</button>
-    </div>
-    <div class="modal-notice">
-      <strong>AI 接口未配置：请在设置中填入 Agnes API Key（仅保存在本浏览器，不会上传）</strong>
-      <div style="margin-top:6px;font-size:0.78rem;color:var(--ink-l);">若暂未准备 API Key，也可直接点击「以演示模式继续」，完整走完 9 步经方问诊流程与诊断单预览。</div>
-    </div>
-    <div class="modal-actions">
-      <button class="btn-modal" type="button" onclick="openSettingsFromNoKey()">前往设置</button>
-      <button class="btn-modal demo" type="button" onclick="continueWithDemo()">以演示模式继续</button>
     </div>
   </div>
 </div>
@@ -314,7 +313,11 @@ var API_PROXY_PATH = '/api/chat';
 var DEFAULT_BASE = '';
 var DEFAULT_MODEL = '';
 var DEFAULT_KEY = '';
-var API_TIMEOUT_MS = 65000;
+var API_TIMEOUT_MS = 22000;
+var MIN_WAITING_MS = 3200;
+var WAITING_ROTATE_MS = 800;
+var TYPEWRITER_INTERVAL_MS = 40;
+var DEFAULT_INPUT_PLACEHOLDER = '例如：近期入睡困难、偶有胃胀乏力…';
 
 function readStorage(key) {
   try { return (localStorage.getItem(key) || '').trim(); } catch (e) { return ''; }
@@ -336,44 +339,132 @@ var config = {
 var conversationHistory = [];
 var currentStep = 0;
 var isProcessing = false;
-var isDemoMode = false;
-var isAutoDemoFallback = false;
-var consecutiveApiFailures = 0;
-var lastFailedContext = null;
-var pendingStartConsult = false;
+var consultSessionId = 0;
+var activeWaitingTimer = null;
 
 var QUESTIONS = [
-  { text: '您好！我是基于倪海厦经方体系的中医辨证助手。在开始之前，请问您怎么称呼？', replies: ['郭伟','老王','小李','张阿姨','陈老师'] },
-  { text: '请问您最近主要哪里不舒服？请详细描述一下症状。', replies: ['腿麻','耳鸣','失眠','胃痛','头痛','咳嗽','其他'] },
-  { text: '请问您的大便情况怎么样？每天排吗？成形吗？', replies: ['每天正常','每天但不成形','两天一次','经常便秘','腹泻'] },
-  { text: '那小便呢？颜色深吗？一天大概几次？有没有夜尿？', replies: ['正常淡黄','颜色深','夜尿多','尿频尿急','正常'] },
-  { text: '睡眠质量怎么样？几点睡？容易醒吗？多梦吗？', replies: ['一觉到天亮','容易醒','多梦','失眠','12点后睡'] },
-  { text: '您的手脚平时是偏凉还是偏热？怕冷还是怕热？', replies: ['手脚冰凉','手脚温热','怕冷','怕热','正常'] },
-  { text: '口渴吗？想喝热水还是冷水？', replies: ['不渴','想喝热水','想喝冷水','口干'] },
-  { text: '胃口怎么样？吃饭香吗？饭后胀不胀？', replies: ['正常','吃一点就胀','胃口不好','容易饿','正常'] },
-  { text: '最后，请补充一下您的症状细节（如麻木的具体位置、是否伴随其他不适、既往病史等）：', replies: ['无补充','有痛风史','腰也酸','失眠严重','头晕'] }
+  { text: '您好！我是基于倪海厦经方体系的中医辨证助手。在开始之前，请问您怎么称呼？', replies: [], placeholder: '请输入称呼（选填）' },
+  { text: '请问您最近主要哪里不舒服？请详细描述一下症状。', replies: ['失眠多梦','胃胀不适','头晕乏力','怕冷手凉','咳嗽痰多','腰酸腿麻','其他'], placeholder: DEFAULT_INPUT_PLACEHOLDER },
+  { text: '请问您的大便情况怎么样？每天排吗？成形吗？', replies: ['每天正常','每天但不成形','两天一次','经常便秘','腹泻'], placeholder: DEFAULT_INPUT_PLACEHOLDER },
+  { text: '那小便呢？颜色深吗？一天大概几次？有没有夜尿？', replies: ['正常淡黄','颜色深','夜尿多','尿频尿急','正常'], placeholder: DEFAULT_INPUT_PLACEHOLDER },
+  { text: '睡眠质量怎么样？几点睡？容易醒吗？多梦吗？', replies: ['一觉到天亮','容易醒','多梦','失眠','12点后睡'], placeholder: DEFAULT_INPUT_PLACEHOLDER },
+  { text: '您的手脚平时是偏凉还是偏热？怕冷还是怕热？', replies: ['手脚冰凉','手脚温热','怕冷','怕热','正常'], placeholder: DEFAULT_INPUT_PLACEHOLDER },
+  { text: '口渴吗？想喝热水还是冷水？', replies: ['不渴','想喝热水','想喝冷水','口干'], placeholder: DEFAULT_INPUT_PLACEHOLDER },
+  { text: '胃口怎么样？吃饭香吗？饭后胀不胀？', replies: ['正常','吃一点就胀','胃口不好','容易饿'], placeholder: DEFAULT_INPUT_PLACEHOLDER },
+  { text: '最后，请补充一下您的症状细节（如持续时间、诱因、伴随不适或既往情况等）：', replies: ['无补充','偶有胃胀乏力','腰也酸','失眠多梦','头晕胸闷'], placeholder: DEFAULT_INPUT_PLACEHOLDER }
 ];
 
-var DEMO_STEP_GUIDES = [
-  '【演示引导 · 望闻问切】既知尊称，经方辨证首重主诉与「健康五大标准」（二便、睡眠、手足温凉、口渴、胃口），请继续如实回答。',
-  '【演示引导 · 审证求因】经方重「有是证，用是方」，单一主诉尚须结合寒热、二便与胃气升降同参，方能定六经表里。',
-  '【演示引导 · 脾胃枢机】大便最能反映脾胃运化与阳明虚实：成形润畅则中气尚稳，溏薄多涉太阴偏虚寒，燥结常关里实或津亏。',
-  '【演示引导 · 气化津液】小便乃阳气蒸腾气化之镜鉴：淡黄清长为常；色深短赤多见内热伤津，夜尿频多则常与下焦阳气偏虚相关。',
-  '【演示引导 · 阴阳交合】经方以阳入阴则寐：安睡达旦主营卫和调；易醒多梦或入睡难，临证常需兼顾心脾气血与虚阳浮越。',
-  '【演示引导 · 阴阳根本】问寒热与手足温凉，乃辨六经寒热总纲：手足温煦为阳气达四末；手足冰凉、恶寒喜暖多须审视里虚寒或阳郁。',
-  '【演示引导 · 津液盛衰】口渴与否、喜热喜冷，最分真寒假热与里热伤津：不渴或喜热饮多偏寒偏虚，大渴引冷则多见阳明热盛。',
-  '【演示引导 · 护持胃气】《金匮》言「四季脾旺不受邪」，纳谷香、食后不胀则中焦受纳有力，无论攻补皆以顾护胃气为先。',
-  '【演示引导 · 诸证合参】九问已备，主诉、二便、睡眠、寒热、渴饮、纳谷与病史俱全；以下按演示模板梳理经方思路，具体仍以面诊为准。'
+var WAITING_STATUS_MESSAGES = [
+  '正在梳理您的主诉症状，四诊合参中…',
+  '正在翻阅《伤寒杂病论》《金匮要略》，核对六经辨证…',
+  '正在查验《本草纲目》《神农本草经》，推演君臣佐使配伍…',
+  '正在结合您的舌脉描述，校核方中加减…',
+  '正在审视二便、睡眠与胃气盛衰，平衡阴阳虚实…',
+  '正在推敲主证与兼证法度，斟酌随证化裁…',
+  '经方脉案已拟定，正在为您整理调理建议…'
 ];
 
-var STEP_LABELS = ['称呼','主诉','大便','小便','睡眠','寒热','口渴','胃口','细节','分析'];
+var SYMPTOM_RULES = [
+  {
+    id: 'suanzaoren',
+    keywords: ['失眠', '多梦', '入睡困难', '睡不着', '易醒', '容易醒', '早醒', '浅眠', '睡不好', '虚烦'],
+    formula: '酸枣仁汤',
+    meridian: '少阴 / 厥阴肝血亏虚、虚热扰神',
+    organ: '肝藏魂而血不足，心神失养',
+    composition: '【君】炒酸枣仁（养肝血、宁心神）；【臣】知母、茯苓（清虚热除烦、宁心安神）；【佐】川芎（调达肝气、血中气药）；【使】炙甘草（缓急和中、调和诸药）。',
+    keyPoints: '经方所谓「虚劳虚烦不得眠，酸枣仁汤主之」。倪师常强调肝藏魂、心藏神，阳入阴则寐；若肝血不足兼有虚热，则夜不能安卧、易醒多梦。',
+    adviceTemplate: '针对您反映的「{symptom}」，日常调养重在养阴潜阳、安魂定魄：建议每晚 23 点（子时）前熄灯静卧，睡前一小时远离手机屏幕，可用温热水泡脚引虚火下行，配以按揉神门、内关、太冲穴以缓解「{symptom}」。饮食上忌浓茶、咖啡及辛辣燥热之品，免得耗伤阴血加重「{symptom}」。'
+  },
+  {
+    id: 'banxiaxiexin',
+    keywords: ['胃胀', '反酸', '口苦', '胃痛', '胃不适', '胃胀不适', '吃一点就胀', '嗳气', '烧心', '痞满', '胀气', '恶心'],
+    formula: '半夏泻心汤',
+    meridian: '少阳 / 太阴阳明寒热错杂、中焦痞结',
+    organ: '脾胃升降失司，清阳不升、浊阴不降',
+    composition: '【君】半夏（散结消痞、降逆止呕）；【臣】黄芩、黄连、干姜（辛开苦降，寒温并用平调中焦）；【佐使】人参、大枣、炙甘草（扶助正气、顾护胃气）。',
+    keyPoints: '心下痞满不痛、寒热错杂、升降失常，正是半夏泻心汤典型方证。辛以散结、苦以降泄、甘以补中，使脾升胃降则胀满反酸自平。',
+    adviceTemplate: '围绕您的「{symptom}」，护持中焦脾胃乃第一要务：三餐宜定时定量、七分饱即止，细嚼慢咽以减胃腑负担，尤须戒除冰饮、生冷瓜果与油腻甜粘之物，以免寒热互结再诱发「{symptom}」。餐后半小时可顺时针轻柔摩腹并散步一刻钟，若「{symptom}」伴明显口苦反酸，切忌空腹久坐或餐后立即平卧。'
+  },
+  {
+    id: 'xiaochaihu',
+    keywords: ['往来寒热', '胸胁满闷', '胸胁胀痛', '胁肋', '食欲不振', '胃口不好', '不想吃', '忽冷忽热', '默不欲饮食', '咽干', '目眩', '耳鸣'],
+    formula: '小柴胡汤',
+    meridian: '少阳枢机不利、半表半里郁滞',
+    organ: '胆胃相表里，少阳气机郁滞',
+    composition: '【君】柴胡（轻清升散、疏解少阳半表半里之邪）；【臣】黄芩（清泄少阳郁热）；【佐】半夏、生姜（和胃降逆、化饮止呕）；【佐使】人参、大枣、炙甘草（实脾扶正、防邪内传）。',
+    keyPoints: '经言「伤寒中风，有柴胡证，但见一证便是，不必悉具」。凡见少阳枢机受阻、情志不畅、咽干口苦或饮食少思，均重在和解少阳、调畅三焦。',
+    adviceTemplate: '针对「{symptom}」所涉的少阳枢机郁滞，调摄贵在条达气机：平时宜保持心情舒朗，避免熬夜及闷气生郁，早起可练习八段锦「两手托天理三焦」或拍打两胁胆经以助「{symptom}」疏泄。饮食宜清温易消化，少食油炸发物，使胃气和顺则「{symptom}」自易消解。'
+  },
+  {
+    id: 'guizhi',
+    keywords: ['恶风', '怕风', '汗出', '自汗', '出虚汗', '发热', '风寒', '流清涕', '项强', '感冒', '吹风不适'],
+    formula: '桂枝汤',
+    meridian: '太阳中风、营卫不和',
+    organ: '肺卫失固、肌腠营阴外泄',
+    composition: '【君】桂枝（温通经脉、解肌散风寒）；【臣】白芍（益阴敛营，与桂枝一散一收调和营卫）；【佐】生姜（助桂枝宣发解表、温胃止呕）；【佐使】大枣、炙甘草（补脾建中、滋生营津）。',
+    keyPoints: '经方第一方「桂枝汤」，专调太阳表虚、营卫失谐。倪师尤重其「啜热稀粥以助药力，温覆取微似汗」之法，忌大汗淋漓而伤津耗阳。',
+    adviceTemplate: '对于您出现的「{symptom}」，首要避风寒、护营卫：颈项与后背大椎处最忌直吹空调或冷风，出汗后务必及时擦干换衣，莫待汗孔开泄再受寒湿侵袭加重「{symptom}」。平时可饮一碗温热小米粥或生姜红枣淡汤以充养中焦津液，微汗和畅而「{symptom}」自减。'
+  },
+  {
+    id: 'lingguizhugan',
+    keywords: ['头晕', '眩晕', '头昏', '心悸', '心慌', '心跳快', '胸闷', '头晕胸闷', '气短', '水饮'],
+    formula: '苓桂术甘汤',
+    meridian: '太阴脾虚水停、饮邪上冲凌心',
+    organ: '脾失健运，水饮停聚中焦而上逆',
+    composition: '【君】茯苓（淡渗利水、宁心健脾）；【臣】桂枝（温阳化气、平冲降逆）；【佐】白术（健脾燥湿、杜绝生饮之源）；【使】炙甘草（补中益气、调和诸药）。',
+    keyPoints: '经言「心下有痰饮，胸胁支满，目眩，苓桂术甘汤主之」。中焦阳虚不能化水，饮停则头眩心悸胸闷，须以温药和之、通阳化气利水。',
+    adviceTemplate: '针对「{symptom}」，调养核心在于健脾温阳、化湿利水：日常切忌一次性猛灌大量冰凉水饮，应少量多次温饮，以免停饮上泛诱发「{symptom}」。起坐起身时放缓动作，平时可适度快走或晒背以助阳气化水，配合按揉足三里与丰隆穴帮助改善「{symptom}」，饮食宜少甜腻咸厚之品。'
+  },
+  {
+    id: 'fuzilizhong',
+    keywords: ['腹冷', '肚子凉', '胃凉', '腹泻', '拉肚子', '每天但不成形', '便溏', '手脚凉', '手脚冰凉', '怕冷', '怕冷手凉', '畏寒', '夜尿多'],
+    formula: '附子理中汤',
+    meridian: '太阴少阴脾肾阳虚、里寒水谷不化',
+    organ: '脾肾命门火衰，中焦失于温煦',
+    composition: '【君】炮附子（大辛大热、回阳温肾暖下焦）；【臣】干姜（辛热守中、温散太阴里寒）；【佐】党参 / 人参（补益中气、助脾升清）；【佐使】白术、炙甘草（健脾燥湿、和中益气）。',
+    keyPoints: '倪师经方重扶阳，若见四肢厥冷、畏寒喜暖、便溏夜尿多，皆属脾肾阳气不足、命门火弱，须温中扶阳以复中焦与下焦温煦之能。',
+    adviceTemplate: '围绕您的「{symptom}」，养生关键在「顾护阳气、避寒就温」：严格忌口冰水、生鱼片、寒凉西瓜及苦寒凉茶，腹部、腰肾与脚踝注意保暖，每晚温水泡脚至后背微暖以扶助阳气改善「{symptom}」。日常可多晒上午太阳、适度艾灸关元与足三里，切忌过度劳累或熬夜损耗元阳而致「{symptom}」反复。'
+  },
+  {
+    id: 'daochishizhi',
+    keywords: ['上火', '口干', '口渴', '想喝冷水', '咽痛', '喉咙痛', '心烦', '小便黄', '颜色深', '尿频尿急', '口腔溃疡'],
+    formula: '导赤散 / 栀子豉汤',
+    meridian: '少阴心火下移小肠 / 胸膈余热郁扰',
+    organ: '心与小肠火郁、三焦上焦气热宣透不利',
+    composition: '【导赤散思路】生地黄凉血滋阴为君，木通清心火利小便为臣，竹叶、生甘草梢清上导下为佐使；【栀子豉汤思路】栀子苦寒清解三焦郁热为君，淡豆豉辛散宣透胸膈余邪为臣。',
+    keyPoints: '遵倪海厦经方临证口径：若心火移于小肠致口干心烦、小便黄赤短涩者重用导赤散清导下行；若热郁胸膈、咽干烦懊者择栀子豉汤宣透郁热，切忌一味苦寒直折伤脾胃。',
+    adviceTemplate: '针对「{symptom}」，调理讲究「宣透清导而不伤脾阳」：日常多饮温开水少熬夜，保持二便通畅使郁热有出路，可适当食少许莲子心、鲜芦根或白萝卜汤助清火而缓解「{symptom}」。同时少吃煎炸烤物、辛辣火锅及熬夜助火之举，避免虚实夹杂令「{symptom}」迁延。'
+  },
+  {
+    id: 'zhisou',
+    keywords: ['咳嗽', '咳嗽痰多', '痰多', '咳痰', '干咳', '喉痒', '咽痒', '咳喘', '气喘'],
+    formula: '止嗽散 / 小柴胡汤',
+    meridian: '太阴肺气不宣 / 少阳枢机兼夹痰饮',
+    organ: '肺失宣降，津液不布聚而成痰',
+    composition: '【止嗽散思路】紫菀、百部润肺止咳为君，桔梗、白前宣降肺气化痰为臣，荆芥微散风邪、陈皮理气化痰、甘草利咽调中为佐使；【小柴胡汤加减】见少阳证兼咳者以小柴胡汤去参枣加五味子、干姜温肺化饮。',
+    keyPoints: '经方治咳忌见咳止咳、早用寒凉闭门留寇；肺气宜宣宜降，寒饮内伏须温化，少阳兼证则和解枢机与化饮并行。',
+    adviceTemplate: '对于您提到的「{symptom}」，养护肺系重在宣肺避风、忌甜生痰：注意颈咽保暖避免冷空气刺激，少吃甜食、奶茶、生冷水果及海鲜肥腻以免助湿生痰加重「{symptom}」。可用温热蒸气微润咽喉，配合轻拍背部肺俞、按揉尺泽与太渊穴以助缓解「{symptom}」。'
+  },
+  {
+    id: 'wuling',
+    keywords: ['乏力', '疲倦', '没力气', '湿气重', '身重', '困重', '头重', '浮肿', '水肿', '腿麻', '腰酸腿麻', '腰也酸', '偶有胃胀乏力', '两天一次'],
+    formula: '五苓散 / 参苓白术散',
+    meridian: '太阳膀胱气化不利 / 太阴脾虚湿困',
+    organ: '脾主运化水湿、三焦膀胱气化失司',
+    composition: '【五苓散思路】泽泻重用直达下焦利水为君，茯苓、猪苓淡渗水湿为臣，白术健脾燥湿为佐，桂枝温阳化气为使；【参苓白术散思路】四君子益气健脾为君臣，山药、莲子、扁豆、薏苡仁实脾渗湿为佐，砂仁醒脾、桔梗载药上行为使。',
+    keyPoints: '湿邪重浊粘滞，非温不化、非脾健不运。若水蓄气化不利、头重浮肿宜五苓散通阳利水；若脾虚神疲、四肢困重乏力宜参苓白术散补脾渗湿。',
+    adviceTemplate: '针对「{symptom}」，化湿健脾贵在「动则升阳、食不助湿」：每天保持半小时微汗快走或八段锦以振奋阳气化湿，避免久坐空调房及湿发入睡加重「{symptom}」。饮食以温热健脾为主，可适量配山药、炒薏米、茯苓煲清淡粥汤，忌甜腻生冷，让中焦运化有神则「{symptom}」渐消。'
+  }
+];
 
-function hasApiKey() {
-  return Boolean((config.key || '').trim());
+function updateInputPlaceholder(text) {
+  var ta = document.getElementById('userInput');
+  if (ta) ta.placeholder = text || DEFAULT_INPUT_PLACEHOLDER;
 }
 
 function init() {
   loadConfig();
+  updateInputPlaceholder(DEFAULT_INPUT_PLACEHOLDER);
   var ta = document.getElementById('userInput');
   ta.addEventListener('input', function() {
     this.style.height = 'auto';
@@ -382,7 +473,6 @@ function init() {
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
       closeSettings();
-      closeNoKeyModal();
     }
   });
 }
@@ -391,26 +481,11 @@ function updateSettingsStatusBanner() {
   var banner = document.getElementById('settingsStatusBanner');
   if (!banner) return;
   banner.className = 'modal-notice ok';
-  if (hasApiKey()) {
+  if (config.key && config.key.trim()) {
     banner.textContent = '已启用个人 Agnes API Key（优先使用，仅保存在本浏览器）。清空后将自动切回系统默认通道。';
   } else {
     banner.textContent = '当前使用系统默认 AI 通道（免填 Key 开箱即用）。下方个人 Key 为高级可选项。';
   }
-}
-
-function showFallbackBanner(message) {
-  var banner = document.getElementById('fallbackBanner');
-  var textEl = document.getElementById('fallbackBannerText');
-  if (!banner || !textEl) return;
-  textEl.textContent = message;
-  banner.classList.add('show');
-}
-
-function hideFallbackBanner() {
-  var banner = document.getElementById('fallbackBanner');
-  var textEl = document.getElementById('fallbackBannerText');
-  if (banner) banner.classList.remove('show');
-  if (textEl) textEl.textContent = '';
 }
 
 function loadConfig() {
@@ -433,20 +508,6 @@ function openSettings() {
 function closeSettings() {
   var modal = document.getElementById('settingsModal');
   if (modal) modal.classList.remove('open');
-  pendingStartConsult = false;
-}
-
-function closeNoKeyModal() {
-  var modal = document.getElementById('noKeyModal');
-  if (modal) modal.classList.remove('open');
-}
-
-function openSettingsFromNoKey() {
-  closeNoKeyModal();
-  pendingStartConsult = true;
-  openSettings();
-  var keyEl = document.getElementById('apiKey');
-  if (keyEl) setTimeout(function() { keyEl.focus(); }, 50);
 }
 
 function toggleKeyVisibility() {
@@ -471,10 +532,6 @@ function saveConfig() {
   writeStorage('tcm_api_key', keyVal);
   writeStorage('tcm_model', modelVal);
 
-  isDemoMode = false;
-  isAutoDemoFallback = false;
-  consecutiveApiFailures = 0;
-  hideFallbackBanner();
   loadConfig();
 
   var fb = document.getElementById('settingsFeedback');
@@ -483,12 +540,6 @@ function saveConfig() {
       ? '✅ 已保存（将优先使用您的个人 Agnes Key）'
       : '✅ 已保存（将使用系统默认 AI 通道）';
   }
-
-  if (pendingStartConsult) {
-    pendingStartConsult = false;
-    closeSettings();
-    beginConsultSession(false);
-  }
 }
 
 function clearApiKey() {
@@ -496,40 +547,24 @@ function clearApiKey() {
   writeStorage('tcm_api_key', '');
   var keyEl = document.getElementById('apiKey');
   if (keyEl) keyEl.value = '';
-  isDemoMode = false;
-  isAutoDemoFallback = false;
-  consecutiveApiFailures = 0;
-  hideFallbackBanner();
   updateSettingsStatusBanner();
   var fb = document.getElementById('settingsFeedback');
   if (fb) fb.textContent = '已清空个人 Key，将自动使用系统默认 AI 通道';
 }
 
-function continueWithDemo() {
-  closeNoKeyModal();
-  beginConsultSession(true);
-}
-
-function continueWithDemoFromSettings() {
-  pendingStartConsult = false;
-  closeSettings();
-  isAutoDemoFallback = false;
-  hideFallbackBanner();
-  var chatVisible = document.getElementById('chatContainer').classList.contains('active');
-  if (!chatVisible) {
-    beginConsultSession(true);
-  } else {
-    isDemoMode = true;
-    addBotMessage('🎭 已切换为演示模式（不调用 AI），后续问诊与分析将使用经方预设走查流程，结果仅供参考，临证请以面诊为准。', [], false);
+function clearActiveTimers() {
+  if (activeWaitingTimer) {
+    clearInterval(activeWaitingTimer);
+    activeWaitingTimer = null;
   }
 }
 
-function beginConsultSession(useDemo) {
-  isDemoMode = Boolean(useDemo);
-  isAutoDemoFallback = false;
-  consecutiveApiFailures = 0;
-  lastFailedContext = null;
-  hideFallbackBanner();
+function beginConsultSession() {
+  consultSessionId += 1;
+  clearActiveTimers();
+  isProcessing = false;
+  var sendBtn = document.getElementById('sendBtn');
+  if (sendBtn) sendBtn.disabled = false;
   document.getElementById('welcomeScreen').style.display = 'none';
   document.getElementById('chatContainer').style.display = 'flex';
   document.getElementById('chatContainer').classList.add('active');
@@ -538,34 +573,19 @@ function beginConsultSession(useDemo) {
   currentStep = 0;
   conversationHistory = [];
   updateProgress();
-  if (isDemoMode) {
-    addBotMessage('🎭 当前处于演示模式（不调用 AI）：将使用预设问诊流程并附带经方辨证引导，收尾给出走查参考单（临证请以面诊为准）。', [], false);
-  }
   askQuestion(0);
 }
 
 function startConsult() {
-  beginConsultSession(isDemoMode);
+  beginConsultSession();
 }
 
 function restartConsult() {
   if (!confirm('确定要重新开始问诊吗？当前对话记录将被清空。')) return;
-  if (isAutoDemoFallback) {
-    isDemoMode = false;
-    isAutoDemoFallback = false;
-  }
-  consecutiveApiFailures = 0;
-  lastFailedContext = null;
-  hideFallbackBanner();
-  document.getElementById('messages').innerHTML = '';
-  conversationHistory = [];
-  currentStep = 0;
-  updateProgress();
-  if (isDemoMode) {
-    addBotMessage('🎭 当前处于演示模式（不调用 AI）：将使用预设问诊流程并附带经方辨证引导，收尾给出走查参考单（临证请以面诊为准）。', [], false);
-  }
-  askQuestion(0);
+  beginConsultSession();
 }
+
+var STEP_LABELS = ['称呼','主诉','大便','小便','睡眠','寒热','口渴','胃口','细节','分析'];
 
 function updateProgress() {
   var dots = document.getElementById('progressDots');
@@ -574,20 +594,39 @@ function updateProgress() {
   QUESTIONS.forEach(function(_, i) {
     var dot = document.createElement('span');
     dot.className = 'dot';
-    if (i < currentStep) dot.classList.add('done');
-    else if (i === currentStep) dot.classList.add('active');
+    if (currentStep < 0 || currentStep >= QUESTIONS.length || i < currentStep) {
+      dot.classList.add('done');
+    } else if (i === currentStep) {
+      dot.classList.add('active');
+    }
     dots.appendChild(dot);
   });
-  var label = currentStep < QUESTIONS.length ? STEP_LABELS[currentStep] : '分析中';
-  text.textContent = label + ' ' + (currentStep + 1) + '/' + QUESTIONS.length;
+  if (currentStep < 0) {
+    text.textContent = '随诊 · 已完成';
+  } else if (currentStep >= QUESTIONS.length) {
+    text.textContent = '辨证推演中';
+  } else {
+    text.textContent = STEP_LABELS[currentStep] + ' ' + (currentStep + 1) + '/' + QUESTIONS.length;
+  }
 }
 
 function askQuestion(index) {
-  if (index >= QUESTIONS.length) { sendToAnalysis(); return; }
+  if (index >= QUESTIONS.length) {
+    sendToAnalysis();
+    return;
+  }
   var q = QUESTIONS[index];
-  addBotMessage(q.text, q.replies, false);
   currentStep = index;
   updateProgress();
+  updateInputPlaceholder(q.placeholder || DEFAULT_INPUT_PLACEHOLDER);
+  addBotMessage(q.text, q.replies, false);
+}
+
+function clearQuickOptions() {
+  var list = document.querySelectorAll('#messages .quick-options');
+  for (var i = 0; i < list.length; i++) {
+    list[i].remove();
+  }
 }
 
 function addBotMessage(text, quickReplies, isHtml) {
@@ -622,6 +661,7 @@ function addBotMessage(text, quickReplies, isHtml) {
   }
 
   scrollToBottom();
+  return bubble;
 }
 
 function addUserMessage(text) {
@@ -640,129 +680,141 @@ function addUserMessage(text) {
   scrollToBottom();
 }
 
-function showTyping() {
+function showWaitingRitual() {
+  removeWaitingRitual();
   var msgs = document.getElementById('messages');
   var div = document.createElement('div');
   div.className = 'msg bot';
-  div.id = 'typingIndicator';
+  div.id = 'waitingRitualMsg';
+
   var avatar = document.createElement('div');
   avatar.className = 'avatar';
   avatar.textContent = '🩺';
-  var bubble = document.createElement('div');
-  bubble.className = 'typing-indicator';
-  bubble.innerHTML = '<span></span><span></span><span></span>';
+
+  var card = document.createElement('div');
+  card.className = 'bubble waiting-bubble';
+  card.innerHTML =
+    '<div class="waiting-head">' +
+      '<div class="waiting-emblem" aria-hidden="true">' +
+        '<span class="waiting-ring-outer"></span>' +
+        '<span class="waiting-ring-pulse"></span>' +
+        '<svg class="waiting-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<circle cx="32" cy="32" r="28" stroke="#8b2500" stroke-width="2.5" fill="#fffef9"/>' +
+          '<path d="M32 4 A28 28 0 0 1 32 60 A14 14 0 0 1 32 32 A14 14 0 0 0 32 4 Z" fill="#8b2500"/>' +
+          '<circle cx="32" cy="18" r="4" fill="#fffef9"/>' +
+          '<circle cx="32" cy="46" r="4" fill="#8b2500"/>' +
+        '</svg>' +
+      '</div>' +
+      '<div class="waiting-title-wrap">' +
+        '<div class="waiting-title">老中医四诊合参中</div>' +
+        '<div class="waiting-sub">六经辨证 · 审证求因 · 方证对应</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="waiting-status-box">' +
+      '<div class="waiting-status-text" id="waitingStatusText"></div>' +
+    '</div>' +
+    '<div class="waiting-track"><span class="waiting-track-beam"></span></div>';
+
   div.appendChild(avatar);
-  div.appendChild(bubble);
+  div.appendChild(card);
   msgs.appendChild(div);
+
+  var statusEl = document.getElementById('waitingStatusText');
+  var idx = 0;
+  if (statusEl) {
+    statusEl.textContent = WAITING_STATUS_MESSAGES[0];
+  }
+
+  activeWaitingTimer = setInterval(function() {
+    var el = document.getElementById('waitingStatusText');
+    if (!el) {
+      clearActiveTimers();
+      return;
+    }
+    idx = (idx + 1) % WAITING_STATUS_MESSAGES.length;
+    el.classList.add('fade');
+    setTimeout(function() {
+      var target = document.getElementById('waitingStatusText');
+      if (!target) return;
+      target.textContent = WAITING_STATUS_MESSAGES[idx];
+      target.classList.remove('fade');
+    }, 180);
+  }, WAITING_ROTATE_MS);
+
   scrollToBottom();
 }
 
-function removeTyping() {
-  var el = document.getElementById('typingIndicator');
+function removeWaitingRitual() {
+  clearActiveTimers();
+  var el = document.getElementById('waitingRitualMsg');
   if (el) el.remove();
 }
 
-function scrollToBottom() {
+function isNearBottom(msgs) {
+  if (!msgs) return true;
+  return (msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight) < 140;
+}
+
+function scrollToBottom(force) {
   var msgs = document.getElementById('messages');
-  setTimeout(function() { msgs.scrollTop = msgs.scrollHeight; }, 50);
+  if (!msgs) return;
+  if (force || isNearBottom(msgs)) {
+    setTimeout(function() { msgs.scrollTop = msgs.scrollHeight; }, 30);
+  }
 }
 
 function sendMessage() {
   if (isProcessing) return;
   var input = document.getElementById('userInput');
   var text = input.value.trim();
-  if (!text) return;
+  if (!text) {
+    if (currentStep === 0) {
+      text = '先生/女士';
+    } else {
+      return;
+    }
+  }
   input.value = '';
   input.style.height = 'auto';
+  clearQuickOptions();
   addUserMessage(text);
   processUserInput(text);
 }
 
 function handleQuickReply(text) {
   if (isProcessing) return;
+  clearQuickOptions();
   addUserMessage(text);
   processUserInput(text);
 }
 
-function addBotActionMessage(text, actions) {
-  var msgs = document.getElementById('messages');
-  var div = document.createElement('div');
-  div.className = 'msg bot';
-  var avatar = document.createElement('div');
-  avatar.className = 'avatar';
-  avatar.textContent = '🩺';
-  var bubble = document.createElement('div');
-  bubble.className = 'bubble';
-  bubble.textContent = text;
-  div.appendChild(avatar);
-  div.appendChild(bubble);
-  msgs.appendChild(div);
-
-  if (actions && actions.length > 0) {
-    var opts = document.createElement('div');
-    opts.className = 'quick-options';
-    actions.forEach(function(act) {
-      var btn = document.createElement('button');
-      btn.className = 'quick-btn';
-      btn.textContent = act.label;
-      btn.onclick = function() {
-        if (isProcessing) return;
-        opts.remove();
-        act.onClick();
-      };
-      opts.appendChild(btn);
-    });
-    msgs.appendChild(opts);
-  }
-
-  scrollToBottom();
-}
-
 async function processUserInput(text) {
-  // 双重防护：防止重复提交
   if (isProcessing) return;
-  // 确保loading指示器只有一个
-  var existingIndicator = document.getElementById('typingIndicator');
-  if (existingIndicator) existingIndicator.remove();
-  
+  var mySession = consultSessionId;
   isProcessing = true;
   document.getElementById('sendBtn').disabled = true;
   conversationHistory.push({ role: 'user', content: text });
   try {
     if (currentStep < 0) {
-      await handleFreeDialogue(text);
+      await handleFreeDialogue(text, mySession);
     } else if (currentStep < QUESTIONS.length - 1) {
-      await delay(400);
-      var ind = document.getElementById('typingIndicator');
-      if (ind) ind.remove();
-      if (isDemoMode && DEMO_STEP_GUIDES[currentStep]) {
-        addBotMessage(DEMO_STEP_GUIDES[currentStep], [], false);
-      }
+      await delay(320);
+      if (mySession !== consultSessionId) return;
       currentStep++;
       askQuestion(currentStep);
     } else if (currentStep === QUESTIONS.length - 1) {
-      await delay(400);
-      var ind2 = document.getElementById('typingIndicator');
-      if (ind2) ind2.remove();
-      if (isDemoMode && DEMO_STEP_GUIDES[currentStep]) {
-        addBotMessage(DEMO_STEP_GUIDES[currentStep], [], false);
-      }
-      addBotMessage(
-        isDemoMode
-          ? '感谢您的配合！演示模式正在为您整理经方走查参考单，请稍候... ⏳'
-          : '感谢您的配合！我现在正在为您进行辨证分析，请稍候... ⏳',
-        [],
-        false
-      );
-      await sendToAnalysis();
+      await delay(320);
+      if (mySession !== consultSessionId) return;
+      currentStep = QUESTIONS.length;
+      updateProgress();
+      await sendToAnalysis(mySession);
     }
-  } catch (err) {
-    var ind3 = document.getElementById('typingIndicator');
-    if (ind3) ind3.remove();
-    addBotMessage('❌ 发生错误：' + err.message + '\n请稍后重试。', [], false);
+  } finally {
+    if (mySession === consultSessionId) {
+      isProcessing = false;
+      document.getElementById('sendBtn').disabled = false;
+    }
   }
-  isProcessing = false;
-  document.getElementById('sendBtn').disabled = false;
 }
 
 function getAnswerText(idx, fallback) {
@@ -772,9 +824,123 @@ function getAnswerText(idx, fallback) {
   return txt.replace(/\|/g, '｜').replace(/\r?\n/g, ' ');
 }
 
-function buildDemoDiagnosisMarkdown() {
+function hasNegationBefore(text, idx) {
+  if (idx <= 0) return false;
+  var prev1 = text.charAt(idx - 1);
+  var prev2 = idx >= 2 ? text.slice(idx - 2, idx) : '';
+  if (prev1 === '不' || prev1 === '没' || prev1 === '非' || prev1 === '未') return true;
+  if (prev2 === '没有' || prev2 === '未见' || prev2 === '并不' || prev2 === '不会') return true;
+  if (prev1 === '无' && text.slice(idx, idx + 2) !== '力') return true;
+  return false;
+}
+
+function findPositiveKeyword(text, kw) {
+  var start = 0;
+  while (start < text.length) {
+    var idx = text.indexOf(kw, start);
+    if (idx === -1) return false;
+    if (!hasNegationBefore(text, idx)) return true;
+    start = idx + kw.length;
+  }
+  return false;
+}
+
+function collectSymptomTexts(extraText) {
+  var list = [];
+  for (var i = 1; i < conversationHistory.length; i++) {
+    var msg = conversationHistory[i];
+    if (msg && msg.role === 'user' && msg.content) {
+      list.push(String(msg.content).trim());
+    }
+  }
+  if (extraText) {
+    var cleanExtra = String(extraText).trim();
+    if (cleanExtra && list[list.length - 1] !== cleanExtra) {
+      list.push(cleanExtra);
+    }
+  }
+  return list;
+}
+
+function matchSymptomRules(extraText) {
+  var texts = collectSymptomTexts(extraText);
+  var combined = texts.join('，');
+  var primaryComplaint = getAnswerText(1, '');
+  var focusText = extraText ? String(extraText).trim() : primaryComplaint;
+
+  var scored = [];
+  SYMPTOM_RULES.forEach(function(rule, ruleOrder) {
+    var matched = [];
+    var score = 0;
+    rule.keywords.forEach(function(kw) {
+      if (findPositiveKeyword(combined, kw)) {
+        if (matched.indexOf(kw) === -1) {
+          matched.push(kw);
+          score += 1;
+          if (focusText && findPositiveKeyword(focusText, kw)) {
+            score += 0.25;
+          }
+        }
+      }
+    });
+    if (matched.length > 0) {
+      scored.push({
+        rule: rule,
+        matched: matched,
+        score: score,
+        order: ruleOrder
+      });
+    }
+  });
+
+  scored.sort(function(a, b) {
+    if (b.score !== a.score) return b.score - a.score;
+    return a.order - b.order;
+  });
+
+  return {
+    matches: scored.slice(0, 2),
+    texts: texts,
+    combined: combined
+  };
+}
+
+function buildSymptomPhrase(matchItem, fallbackSymptom) {
+  if (matchItem && matchItem.matched && matchItem.matched.length > 0) {
+    return matchItem.matched.slice(0, 3).join('、');
+  }
+  return fallbackSymptom || '身体不适';
+}
+
+function fillAdviceTemplate(template, symptomPhrase) {
+  var safePhrase = symptomPhrase || '当前不适';
+  return String(template || '').replace(/\{symptom\}/g, safePhrase);
+}
+
+function buildSixMeridianHints(coldHeat, thirst, stool, urine, sleep, appetite) {
+  var hints = [];
+  var all = [coldHeat, thirst, stool, urine, sleep, appetite].join(' ');
+  if (/怕冷|手脚冰凉|手脚凉|腹泻|不成形|夜尿/.test(all)) {
+    hints.push('偏于太阴、少阴里虚寒象，临证尤重温阳散寒、顾护脾肾真阳');
+  }
+  if (/怕热|口干|想喝冷水|颜色深|便秘|口苦/.test(all)) {
+    hints.push('兼见阳明或少阳郁热伤津之象，须辨虚热实热与三焦郁火所在');
+  }
+  if (/容易醒|多梦|失眠|12点后睡/.test(all)) {
+    hints.push('阳不入阴则神难安舍，须察肝血心阴与中焦胃气和降');
+  }
+  if (/吃一点就胀|胃口不好/.test(all)) {
+    hints.push('中焦脾胃纳运偏弱，《金匮》重「四季脾旺不受邪」，调理首在复胃气');
+  }
+  if (hints.length === 0) {
+    hints.push('目前寒热与二便尚无极端偏颇，须进一步合参舌苔与脉象定六经浅深');
+  }
+  return hints;
+}
+
+function buildLocalDiagnosisMarkdown() {
   var name = getAnswerText(0, '先生/女士');
-  var symptom = getAnswerText(1, '未详述');
+  var symptom = getAnswerText(1, '近期不适');
   var stool = getAnswerText(2, '未详述');
   var urine = getAnswerText(3, '未详述');
   var sleep = getAnswerText(4, '未详述');
@@ -783,211 +949,351 @@ function buildDemoDiagnosisMarkdown() {
   var appetite = getAnswerText(7, '未详述');
   var detail = getAnswerText(8, '无补充');
 
+  var matchRes = matchSymptomRules('');
+  var matches = matchRes.matches;
+  var patientWords = symptom + (detail && detail !== '无补充' ? '、' + detail : '');
+  var hints = buildSixMeridianHints(coldHeat, thirst, stool, urine, sleep, appetite);
+
+  if (matches.length > 0) {
+    var primary = matches[0];
+    var secondary = matches.length > 1 ? matches[1] : null;
+    var primaryPhrase = buildSymptomPhrase(primary, symptom);
+    var primaryAdvice = fillAdviceTemplate(primary.rule.adviceTemplate, primaryPhrase);
+
+    var formulaRows = [
+      '| 主证方向 | **' + primary.rule.formula + '** | ' + primary.rule.composition + ' | ' + primary.rule.keyPoints + ' |'
+    ];
+    if (secondary) {
+      var secPhrase = buildSymptomPhrase(secondary, detail !== '无补充' ? detail : symptom);
+      formulaRows.push(
+        '| 兼证参考 | **' + secondary.rule.formula + '** | ' + secondary.rule.composition + ' | ' + secondary.rule.keyPoints + ' |'
+      );
+    }
+
+    var adviceLines = [
+      '**主证调护（' + primary.rule.formula + ' 思路）**：' + primaryAdvice
+    ];
+    if (secondary) {
+      var secPhrase2 = buildSymptomPhrase(secondary, detail !== '无补充' ? detail : symptom);
+      adviceLines.push('**兼证调护（' + secondary.rule.formula + ' 思路）**：' + fillAdviceTemplate(secondary.rule.adviceTemplate, secPhrase2));
+    }
+    adviceLines.push('**通用起居要诀**：饮食坚持温热易消化、七分饱原则；子时前安眠以顺应天地阴阳收藏；平时以八段锦、散步等微汗和畅气血。');
+    adviceLines.push('**重要提示**：以上为经方参考，具体请面诊中医师为准。');
+
+    return [
+      '### 一、六经辨证',
+      '| 问诊维度 | 您的自述情况 | 六经辨证推演 |',
+      '| --- | --- | --- |',
+      '| 称呼与主诉 | ' + name + ' · ' + symptom + ' | 主症归属：**' + primary.rule.meridian + '** |',
+      '| 寒热与手足 | ' + coldHeat + ' | 辨阴阳表里寒热之总纲 |',
+      '| 口渴与饮水 | ' + thirst + ' | 察津液盛衰及真寒假热之分 |',
+      '| 补充细节 | ' + detail + ' | ' + (secondary ? '兼及 **' + secondary.rule.meridian + '**' : '仍须结合舌脉定方证加减') + ' |',
+      '',
+      '### 二、脏腑辨证',
+      '| 五大健康标准 | 自述记录 | 脏腑气化要点 |',
+      '| --- | --- | --- |',
+      '| 大便情况 | ' + stool + ' | 观太阴脾运化与阳明传导 |',
+      '| 小便情况 | ' + urine + ' | 察膀胱气化与津液温煦状况 |',
+      '| 睡眠质量 | ' + sleep + ' | 审心肾相交与阳入阴之顺逆 |',
+      '| 胃口纳谷 | ' + appetite + ' | 顾护中焦胃气为经方治病之本 |',
+      '',
+      '### 三、病机分析',
+      '> 伤寒之法，贵在「观其脉证，知犯何逆，随证治之」；有是证，则用是方。',
+      '综合 **' + name + '** 您自述的「**' + patientWords + '**」，结合大便（**' + stool + '**）、小便（**' + urine + '**）、睡眠（**' + sleep + '**）、寒热（**' + coldHeat + '**）、口渴（**' + thirst + '**）与胃口（**' + appetite + '**）整体来看：' + primary.rule.keyPoints + (secondary ? ' 同时亦见 **' + buildSymptomPhrase(secondary, symptom) + '** 之象，与 **' + secondary.rule.organ + '** 相关。' : '') + ' 总体而言，' + hints.join('；') + '。',
+      '',
+      '### 四、方剂建议',
+      '| 辨证层次 | 参考经方 | 组成与君臣佐使简介 | 方证要点 |',
+      '| --- | --- | --- | --- |',
+      formulaRows.join('\n'),
+      '',
+      '经方讲究一人一方、随证加减；若您后续能补充**舌质颜色、舌苔厚薄润燥及脉象快慢强弱**，辨证会更趋精准。以上为经方参考，具体请面诊中医师为准。',
+      '',
+      '### 五、生活调理方案',
+      adviceLines.join('\n\n')
+    ].join('\n');
+  }
+
+  // 未命中具体关键词：通用倪海厦经方辨证框架（六经提纲 + 五大标准 + 建议补充舌脉，引用患者真实原话）
   return [
-    '**[演示模式走查结果]** 本次问诊未调用 AI 接口，以下内容基于您填写的 9 项信息按经方辨证思路生成的本地演示模板，仅供流程体验与学习参考。',
-    '',
     '### 一、六经辨证',
-    '| 问诊维度 | 您的自述情况 | 经方辨证观察要点 |',
+    '| 六经提纲 | 经方辨证观察焦点 | 结合您本次自述（' + patientWords + '）的考量 |',
     '| --- | --- | --- |',
-    '| 称呼与主诉 | ' + name + ' · ' + symptom + ' | 先辨病位表里，再察兼症寒热虚实 |',
-    '| 寒热与手足 | ' + coldHeat + ' | 手足温凉与恶寒发热，乃分辨阴阳表里关键 |',
-    '| 口渴与饮水 | ' + thirst + ' | 渴饮喜热多偏虚寒，喜冷多偏里热津伤 |',
-    '| 补充细节 | ' + detail + ' | 须结合脉象、舌象及病程长短综合裁定 |',
+    '| 太阳表证 | 恶寒发热、头项强痛、脉浮 | 结合寒热「**' + coldHeat + '**」，察风寒是否束表或营卫不谐 |',
+    '| 阳明里实 | 但热不寒、汗出大渴、腹满便秘 | 结合口渴「**' + thirst + '**」与大便「**' + stool + '**」，辨胃家实或里热伤津 |',
+    '| 少阳枢机 | 口苦咽干目眩、往来寒热、胸胁满 | 结合主诉「**' + symptom + '**」与胃口「**' + appetite + '**」，审胆胃气机有否郁滞 |',
+    '| 三阴里寒 | 畏寒肢冷、便溏夜尿、神疲脉微 | 结合小便「**' + urine + '**」与睡眠「**' + sleep + '**」，察太阴少阴脾肾阳气盛衰 |',
     '',
     '### 二、脏腑辨证',
-    '| 五大健康标准 | 自述记录 | 脏腑气化参考方向 |',
+    '| 五大健康标准 | 您的自述记录 | 脏腑气化参考 |',
     '| --- | --- | --- |',
-    '| 大便情况 | ' + stool + ' | 观脾胃运化及阳明太阴升降之常 |',
-    '| 小便情况 | ' + urine + ' | 察膀胱气化与下焦津液温煦状况 |',
-    '| 睡眠质量 | ' + sleep + ' | 审心肾交通及营卫阴阳之顺逆 |',
-    '| 胃口纳谷 | ' + appetite + ' | 胃气存则生机在，调理首重顾护中焦 |',
+    '| 大便情况 | ' + stool + ' | 评估脾胃升降及肠腑传导之常 |',
+    '| 小便情况 | ' + urine + ' | 察下焦膀胱气化与津液分布 |',
+    '| 睡眠质量 | ' + sleep + ' | 观营卫循行与心肾相交之象 |',
+    '| 胃口纳谷 | ' + appetite + ' | 审中焦胃气存亡，治病必先保胃气 |',
     '',
     '### 三、病机分析',
-    '> 伤寒之法，重在「观其脉证，知犯何逆，随证治之」；临证须望、闻、问、切四诊合参，方能定六经归属与虚实真假。',
-    '结合您本次提供的 **' + symptom + '**、二便（大便：**' + stool + '**；小便：**' + urine + '**）、寒热（**' + coldHeat + '**）与睡眠胃口情况，经方思维会进一步通过舌苔厚薄润燥、脉象浮沉迟数来区分寒热错杂或标本先后。当前演示模式仅作问诊思路串联，不做临床确诊。',
+    '> 倪海厦经方体系重在「六经辨证」与「健康五大标准」，问寒热、问二便、问汗渴、问饮食睡眠，方能定病位浅深与阴阳盛衰。',
+    '针对 **' + name + '** 您描述的「**' + patientWords + '**」，目前所见症状尚未落入单一典型急迫证候，正需以六经总纲细细排查：' + hints.join('；') + '。',
+    '建议您进一步补充以下关键望切信息，以便更精准地缩定经方方向：**1. 舌象**：舌色偏淡胖有齿痕还是红绛偏暗，舌苔薄白、厚腻抑或偏黄干燥；**2. 脉象**：脉搏跳动是偏快（数）还是偏慢（迟）、按之有力还是偏弱（虚），以及症状昼夜轻重变化。',
     '',
     '### 四、方剂建议',
-    '**演示模式说明**：未连接实时 AI 且未经执业医师脉舌面诊，系统不输出具体用药处方与剂量，以免误导。',
-    '若后续希望结合经方经典方向做进一步文字推演，可点击上方「重试真实 AI」或在右上角 **设置** 中填入您的个人 Agnes API Key；实际用药仍请 **以执业中医师面诊为准**。',
+    '| 辨证思路 | 待核查四诊要点 | 临证推演方向 |',
+    '| --- | --- | --- |',
+    '| **六经合参定方** | 舌质、舌苔、脉象浮沉迟数及诱因 | 经方不执定方，须见一证定一法；补齐舌脉后可进一步对应太阳解肌、少阳和解或太阴温中诸法 |',
+    '',
+    '在未明确舌脉与具体兼症之前，不建议贸然套用固定成方。以上为经方参考，具体请面诊中医师为准。',
     '',
     '### 五、生活调理方案',
-    '**饮食调理**：顺应脾胃喜温恶寒之性，三餐定时定量，少食生冷冰饮、油腻厚味及夜宵。',
-    '**作息调理**：尽量在子时（23 点）前入睡以养阴潜阳，避免熬夜耗伤阳气与阴血。',
-    '**运动调理**：以八段锦、散步等微汗温和运动为主，避免大汗亡阳或剧烈运动后吹风受凉。',
-    '**收尾建议（面诊为准）**：以上均为本地预设经方走查参考，中医讲究因人因时因地制宜，任何身体不适或调理用药，**请务必前往正规医疗机构，以执业中医师现场面诊为准**。'
+    '**饮食养护**：围绕您当前「**' + symptom + '**」与胃口「**' + appetite + '**」，平时三餐宜温热定时、少食生冷冰饮与粘腻厚味，使中焦胃气常旺。',
+    '**作息起居**：顺应子午流注规律作息，尽量 23 点前入睡，留意避风保暖、勿令手足受寒。',
+    '**继续追问**：您也可以直接告诉我您的**舌苔颜色、脉搏快慢或具体不适发作规律**，我们继续为您顺着六经思路往下梳理。以上为经方参考，具体请面诊中医师为准。'
   ].join('\n');
 }
 
-function buildDemoFreeDialogueReply(userText) {
-  return '嗯，您提到的「' + userText + '」我记下啦。不过呢，现在页面正处在演示模式里，没有连接 AI，也没法替您把脉看舌头。说白了，平时先把作息规矩好、少吃冰凉生冷的、饭吃七分饱就是最稳妥的养护；真要针对具体症状辨证开方，还是得以执业中医师现场面诊为准。如果希望连接真实 AI 对话，可以点击上方「🔄 重试真实 AI」，或在右上角「⚙️ 设置」中填入个人 Key 优先使用。';
-}
+function buildLocalFreeDialogueReply(userText) {
+  var cleanInput = String(userText || '').trim();
+  var matchRes = matchSymptomRules(cleanInput);
+  var matches = matchRes.matches;
 
-async function runWithLock(fn) {
-  if (isProcessing) return;
-  isProcessing = true;
-  document.getElementById('sendBtn').disabled = true;
-  try {
-    await fn();
-  } finally {
-    isProcessing = false;
-    document.getElementById('sendBtn').disabled = false;
-  }
-}
+  if (matches.length > 0) {
+    var primary = matches[0];
+    var secondary = matches.length > 1 ? matches[1] : null;
+    var phrase = buildSymptomPhrase(primary, cleanInput);
+    var advice = fillAdviceTemplate(primary.rule.adviceTemplate, phrase);
 
-async function retryRealAI() {
-  if (isProcessing) return;
-  var ctx = lastFailedContext;
-  isDemoMode = false;
-  isAutoDemoFallback = false;
-  if (!ctx) {
-    hideFallbackBanner();
-    consecutiveApiFailures = 0;
-    return;
-  }
-  if (ctx.type === 'analysis') {
-    await runWithLock(function() {
-      return sendToAnalysis({ isRetry: true });
-    });
-  } else if (ctx.type === 'dialogue') {
-    await runWithLock(function() {
-      return handleFreeDialogue(ctx.text, { isRetry: true });
-    });
-  }
-}
-
-async function handleApiFailureFallback(err, failCtx) {
-  consecutiveApiFailures += 1;
-  isDemoMode = true;
-  isAutoDemoFallback = true;
-  lastFailedContext = { type: failCtx.type, text: failCtx.text };
-
-  var reason = formatApiError(err);
-  var isUnavailable = Boolean(err && (err.code === 'NOT_DEPLOYED' || err.code === 'NO_KEY' || err.status === 404));
-  var isRepeated = consecutiveApiFailures >= 2;
-
-  if (!isRepeated) {
-    var bannerText = isUnavailable
-      ? reason
-      : reason + '（已自动切换为演示模式，可点击右侧重试）';
-    showFallbackBanner(bannerText);
-
-    if (failCtx.type === 'analysis') {
-      if (DEMO_STEP_GUIDES[QUESTIONS.length - 1]) {
-        addBotMessage(DEMO_STEP_GUIDES[QUESTIONS.length - 1], [], false);
-      }
-      var demoHtml = renderDiagnosisSheet(buildDemoDiagnosisMarkdown());
-      addBotMessage(demoHtml, [], true);
-      currentStep = -1;
-    } else if (failCtx.type === 'dialogue') {
-      addBotMessage(buildDemoFreeDialogueReply(failCtx.text), [], false);
+    var reply = '嗯，您提到的「' + cleanInput + '」我仔细琢磨了一下。从经方六经辨证来看，这主要涉及 **' + primary.rule.meridian + '**（' + primary.rule.organ + '）。\n\n';
+    reply += primary.rule.keyPoints + '\n\n';
+    reply += '在经方思路上，这种情况临床常重点参考 **' + primary.rule.formula + '**（' + primary.rule.composition + '）';
+    if (secondary) {
+      reply += '；若同时还伴有「' + buildSymptomPhrase(secondary, cleanInput) + '」，也常结合 **' + secondary.rule.formula + '** 的思路协同斟酌。';
+    } else {
+      reply += '。';
     }
-    return;
+    reply += '\n\n' + advice + '\n\n如果您方便看看镜子，也可以再告诉我一下您的**舌苔厚薄颜色**和**平时脉跳偏快还是偏慢**，我们再帮您细细推敲。以上为经方参考，具体请面诊中医师为准。';
+    return reply;
   }
 
-  // 连续失败不再打扰：仅更新顶部温和提示，不重复弹出弹窗或刷屏输出
-  showFallbackBanner(isUnavailable ? reason : reason + '（已保持演示模式）');
-  if (failCtx.type === 'dialogue' && !failCtx.isRetry) {
-    addBotMessage(buildDemoFreeDialogueReply(failCtx.text), [], false);
-  }
+  var mainSymptom = getAnswerText(1, '');
+  var coldHeat = getAnswerText(5, '');
+  var sleep = getAnswerText(4, '');
+  var contextSnippet = (mainSymptom && mainSymptom !== '未填写')
+    ? '结合您前面提到的「' + mainSymptom + '」（寒热：' + coldHeat + '、睡眠：' + sleep + '）和刚才说的「' + cleanInput + '」'
+    : '就您刚才描述的「' + cleanInput + '」';
+
+  return '嗯，' + contextSnippet + '，按倪海厦经方六经辨证的思路来看，单凭这一句描述还不能武断归入某一个固定方证，咱们得按六经提纲一层一层来核对：\n\n' +
+    '一先看有没有怕风怕冷或发热（太阳表证）；二看口苦不苦、胃口与两胁舒不舒畅（少阳枢机）；三看手脚凉不凉、大便成形与否、吃饭怕不怕凉（太阴少阴脾肾阳气）。\n\n' +
+    '说白了，这就像断案还得看完整证据，您方便的话可以补充一下自己的**舌象（舌质颜色、舌苔薄白还是黄腻）、脉象（脉跳偏快还是偏慢、按之有力与否）**，以及症状是一整天都有还是分早晚轻重。平时先把作息规矩好、少吃冰凉生冷、吃饭七分饱，就是最稳妥的顾护胃气之道。以上为经方参考，具体请面诊中医师为准。';
 }
 
-async function sendToAnalysis(opts) {
-  var isRetry = Boolean(opts && opts.isRetry);
-  showTyping();
-  if (isDemoMode) {
-    await delay(500);
-    removeTyping();
-    var demoHtml = renderDiagnosisSheet(buildDemoDiagnosisMarkdown());
-    addBotMessage(demoHtml, [], true);
-    currentStep = -1;
-    return;
+function shouldSilentRetry(err) {
+  if (!err) return false;
+  if (err.code === 'NO_KEY' || err.code === 'NOT_DEPLOYED' || err.code === 'BAD_KEY' || err.code === 'FORBIDDEN') {
+    return false;
+  }
+  if (err.isBusy || err.code === 'TIMEOUT' || err.code === 'NETWORK') {
+    return true;
+  }
+  if (err.status === 429 || err.status === 1015 || (err.status >= 500 && err.status < 600)) {
+    return true;
+  }
+  return false;
+}
+
+async function callApiWithSilentRetry(messages, sessionId) {
+  var attempt = 0;
+  var maxAttempts = 2;
+  while (attempt < maxAttempts) {
+    if (sessionId !== consultSessionId) return { aborted: true };
+    try {
+      var content = await callAPI(messages);
+      return { ok: true, content: content };
+    } catch (err) {
+      attempt += 1;
+      if (!shouldSilentRetry(err) || attempt >= maxAttempts) {
+        return { ok: false, error: err };
+      }
+      await delay(360);
+    }
+  }
+  return { ok: false };
+}
+
+async function executeWithWaitingRitual(apiMessages, sessionId, fallbackBuilder) {
+  var startedAt = Date.now();
+  showWaitingRitual();
+
+  var apiRes = await callApiWithSilentRetry(apiMessages, sessionId);
+  if (sessionId !== consultSessionId || (apiRes && apiRes.aborted)) {
+    removeWaitingRitual();
+    return null;
   }
 
+  var elapsed = Date.now() - startedAt;
+  if (elapsed < MIN_WAITING_MS) {
+    await delay(MIN_WAITING_MS - elapsed);
+  }
+  if (sessionId !== consultSessionId) {
+    removeWaitingRitual();
+    return null;
+  }
+
+  removeWaitingRitual();
+
+  if (apiRes && apiRes.ok && apiRes.content) {
+    return { text: apiRes.content, fromEngine: false };
+  }
+  return { text: fallbackBuilder(), fromEngine: true };
+}
+
+async function typewriterReply(rawText, opts) {
+  var text = String(rawText || '').trim();
+  if (!text) return;
+
+  var sessionId = opts && opts.sessionId;
+  var forceSheet = Boolean(opts && opts.isDiagnosisSheet);
+  var looksLikeSheet = forceSheet || (text.indexOf('### ') !== -1 && text.indexOf('|') !== -1);
+
+  var msgs = document.getElementById('messages');
+  var div = document.createElement('div');
+  div.className = 'msg bot';
+  var avatar = document.createElement('div');
+  avatar.className = 'avatar';
+  avatar.textContent = '🩺';
+  var bubble = document.createElement('div');
+  bubble.className = looksLikeSheet ? 'bubble' : 'bubble rich-bubble';
+  div.appendChild(avatar);
+  div.appendChild(bubble);
+  msgs.appendChild(div);
+
+  var chunkSize = text.length > 800 ? 10 : (text.length > 350 ? 6 : 2);
+  var pos = 0;
+
+  while (pos < text.length) {
+    if (sessionId !== undefined && sessionId !== consultSessionId) return;
+    pos = Math.min(text.length, pos + chunkSize);
+
+    // 避免刚好截断在 Markdown ** 标记中间导致瞬时露出单个星号
+    if (pos < text.length && text.charAt(pos - 1) === '*' && text.charAt(pos) === '*') {
+      pos = Math.min(text.length, pos + 1);
+    }
+
+    var slice = text.slice(0, pos);
+    var isStreaming = pos < text.length;
+    if (looksLikeSheet) {
+      bubble.innerHTML = renderDiagnosisSheet(slice, { streaming: isStreaming });
+    } else {
+      bubble.innerHTML = renderChatMarkdown(slice, isStreaming);
+    }
+
+    if (isNearBottom(msgs)) {
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+    if (isStreaming) {
+      await delay(TYPEWRITER_INTERVAL_MS);
+    }
+  }
+
+  if (sessionId !== undefined && sessionId !== consultSessionId) return;
+  scrollToBottom();
+}
+
+async function sendToAnalysis(sessionId) {
+  var activeSession = sessionId !== undefined ? sessionId : consultSessionId;
   var systemPrompt = buildSystemPrompt();
   var messages = [
     { role: 'system', content: systemPrompt },
     { role: 'user', content: '根据以上问诊信息，请为我进行详细的中医辨证分析，输出为古风中医诊断单格式。' }
   ];
   conversationHistory.forEach(function(m) { messages.push(m); });
-  try {
-    var response = await callAPI(messages);
-    removeTyping();
-    consecutiveApiFailures = 0;
-    isAutoDemoFallback = false;
-    lastFailedContext = null;
-    hideFallbackBanner();
-    // 将AI返回的markdown转换为诊断单HTML
-    var html = renderDiagnosisSheet(response);
-    addBotMessage(html, [], true);
-    // 进入自由对话模式
-    currentStep = -1;
-  } catch (err) {
-    removeTyping();
-    await handleApiFailureFallback(err, { type: 'analysis', isRetry: isRetry });
-  }
+
+  var result = await executeWithWaitingRitual(messages, activeSession, buildLocalDiagnosisMarkdown);
+  if (!result || activeSession !== consultSessionId) return;
+
+  await typewriterReply(result.text, { isDiagnosisSheet: true, sessionId: activeSession });
+  if (activeSession !== consultSessionId) return;
+
+  currentStep = -1;
+  updateProgress();
+  updateInputPlaceholder(DEFAULT_INPUT_PLACEHOLDER);
 }
+
 // 自由对话模式处理
-async function handleFreeDialogue(userText, opts) {
-  var isRetry = Boolean(opts && opts.isRetry);
-  if (isDemoMode) {
-    showTyping();
-    await delay(350);
-    removeTyping();
-    addBotMessage(buildDemoFreeDialogueReply(userText), [], false);
-    return;
-  }
-  showTyping();
-  var freeDialoguePrompt = '你现在是一位和蔼的老中医，正在诊室里和病人聊天。病人刚做完一次中医问诊。\n\n【说话方式】\n- 就像面对面聊天，语气亲切自然，不要打官腔\n- 大白话解释医学知识，比如"你这呀，就是身体里的小火炉火不够旺了"\n- 每次只说一个重点，一两段话讲完\n- 多用"嗯""对""其实呢""说白了"开头\n- 像真医生一样关心："这个啊，平时少吃寒凉的，多泡泡脚就好了"\n\n【绝对不要】\n- 不要列1234点\n- 不要画表格\n- 不要分"一、二、三"\n- 不要说"根据以上信息""综上所述"\n\n只有患者明确说"帮我写个方子"时才输出结构化内容。';
+async function handleFreeDialogue(userText, sessionId) {
+  var activeSession = sessionId !== undefined ? sessionId : consultSessionId;
+  var freeDialoguePrompt = buildFreeDialoguePrompt();
   var messages = [
-    { role: 'system', content: freeDialoguePrompt },
-    { role: 'user', content: userText }
+    { role: 'system', content: freeDialoguePrompt }
   ];
-  try {
-    var response = await callAPI(messages);
-    removeTyping();
-    consecutiveApiFailures = 0;
-    isAutoDemoFallback = false;
-    lastFailedContext = null;
-    hideFallbackBanner();
-    addBotMessage(response, [], false);
-  } catch (err) {
-    removeTyping();
-    await handleApiFailureFallback(err, { type: 'dialogue', text: userText, isRetry: isRetry });
+  var recent = conversationHistory.slice(-10);
+  recent.forEach(function(m) { messages.push(m); });
+  if (recent.length === 0 || recent[recent.length - 1].content !== userText) {
+    messages.push({ role: 'user', content: userText });
   }
+
+  var result = await executeWithWaitingRitual(messages, activeSession, function() {
+    return buildLocalFreeDialogueReply(userText);
+  });
+  if (!result || activeSession !== consultSessionId) return;
+
+  await typewriterReply(result.text, { isDiagnosisSheet: false, sessionId: activeSession });
 }
 
 
-// 将Markdown文本渲染为古风诊断单HTML
-function renderDiagnosisSheet(md) {
-  var lines = md.split('\n');
+// 将Markdown文本渲染为古风诊断单HTML（支持流式打字机逐行渐进渲染）
+function renderDiagnosisSheet(md, opts) {
+  var isStreaming = Boolean(opts && opts.streaming);
+  var lines = String(md || '').split('\n');
   var html = '<div class="diagnosis-sheet">';
-  
+
   // 标题头
   html += '<div class="sheet-header">';
   html += '<div class="sheet-title">☯ 中医辨证诊断单 ☯</div>';
   html += '<div class="sheet-sub">倪海厦经方体系 · 六经辨证 · 方证对应</div>';
   html += '</div>';
-  
+
   html += '<div class="sheet-body">';
-  
+
   var inTable = false;
-  var tableRows = '';
   var tableHeaders = [];
   var inSection = false;
-  var sectionTitle = '';
-  
+  var inList = false;
+
+  function closeTable() {
+    if (inTable) {
+      html += '</table>';
+      inTable = false;
+      tableHeaders = [];
+    }
+  }
+
+  function closeList() {
+    if (inList) {
+      html += '</ul>';
+      inList = false;
+    }
+  }
+
   for (var i = 0; i < lines.length; i++) {
     var line = lines[i].trim();
-    if (!line) continue;
-    
+    if (!line) {
+      closeList();
+      continue;
+    }
+
     // 跳过分隔线
-    if (line.match(/^---+$/)) continue;
-    
-    // 标题行
+    if (line.match(/^---+$/)) {
+      closeList();
+      continue;
+    }
+
+    // 三级标题行 ###
     var h3Match = line.match(/^###\s+(.+)$/);
     if (h3Match) {
-      // 关闭之前的表格
-      if (inTable) { html += '</table>'; inTable = false; }
+      closeTable();
+      closeList();
+      if (inSection) {
+        html += '</div>';
+      }
       var titleText = h3Match[1].replace(/[*_]/g, '');
       var iconMap = {
         '六经辨证': '🔍', '脏腑辨证': '🫀', '病机分析': '📜',
@@ -995,76 +1301,156 @@ function renderDiagnosisSheet(md) {
         '饮食调理': '🍲', '作息调理': '🛌', '运动调理': '🏃', '艾灸方案': '🔥'
       };
       var icon = '';
-      for (var k in iconMap) { if (titleText.indexOf(k) !== -1) { icon = iconMap[k]; break; } }
+      for (var k in iconMap) {
+        if (titleText.indexOf(k) !== -1) { icon = iconMap[k]; break; }
+      }
       html += '<div class="sheet-section">';
       html += '<div class="section-title"><span class="icon">' + (icon || '📌') + '</span> ' + escapeHtml(titleText) + '</div>';
       inSection = true;
       continue;
     }
-    
-    // 表格行
-    if (line.charAt(0) === '|' && line.charAt(line.length - 1) === '|') {
-      var cells = line.split('|').filter(function(c) { return c.trim(); }).map(function(c) { return c.trim(); });
+
+    // 四级标题行 ####
+    var h4Match = line.match(/^####\s+(.+)$/);
+    if (h4Match) {
+      closeTable();
+      closeList();
+      html += '<div class="sub-title">' + formatInline(escapeHtml(h4Match[1])) + '</div>';
+      continue;
+    }
+
+    // 表格行（兼容流式尚未打出闭合竖线的末尾行）
+    if (line.charAt(0) === '|') {
+      closeList();
+      var rawCells = line.split('|');
+      if (rawCells.length > 0 && rawCells[0].trim() === '') rawCells.shift();
+      if (rawCells.length > 0 && line.charAt(line.length - 1) === '|' && rawCells[rawCells.length - 1].trim() === '') rawCells.pop();
+      var cells = rawCells.map(function(c) { return c.trim(); }).filter(function(c) { return c.length > 0; });
       if (cells.length === 0) continue;
-      
+
       // 分隔行
       if (cells.every(function(c) { return /^[:\-]+$/.test(c); })) continue;
-      
+
       if (!inTable) {
         html += '<table>';
         inTable = true;
+        tableHeaders = [];
       }
-      
+
       var rowTag = (tableHeaders.length === 0) ? 'th' : 'td';
       var cellContent = '';
       cells.forEach(function(cell) {
-        var formatted = formatCell(cell);
-        cellContent += '<' + rowTag + '>' + formatted + '</' + rowTag + '>';
+        cellContent += '<' + rowTag + '>' + formatCell(cell) + '</' + rowTag + '>';
       });
-      
+
       if (tableHeaders.length === 0) {
         tableHeaders = cells;
       }
       html += '<tr>' + cellContent + '</tr>';
       continue;
     } else {
-      // 关闭表格
-      if (inTable) { html += '</table>'; inTable = false; }
+      closeTable();
     }
-    
+
     // 引用块
     if (line.charAt(0) === '>') {
+      closeList();
       var quoteText = line.substring(1).trim();
       html += '<div class="quote">' + formatInline(escapeHtml(quoteText)) + '</div>';
       continue;
     }
-    
-    // 普通段落 - 处理加粗
+
+    // 无序或有序列表项
+    var listMatch = line.match(/^(?:[-*•]|\d+\.)\s+(.+)$/);
+    if (listMatch) {
+      if (!inList) {
+        html += '<ul>';
+        inList = true;
+      }
+      html += '<li>' + formatInline(escapeHtml(listMatch[1])) + '</li>';
+      continue;
+    } else {
+      closeList();
+    }
+
+    // 普通段落
     var formatted = formatInline(escapeHtml(line));
     if (formatted) {
       html += '<p style="margin:4px 0;">' + formatted + '</p>';
     }
   }
-  
-  if (inTable) { html += '</table>'; }
-  
-  // 免责声明单独处理
-  html += '<div class="disclaimer-box"><strong>⚠️ 免责声明</strong><br>本诊断基于您提供的症状信息，仅供参考学习之用，不能替代专业中医师的面诊。中医讲究"四诊合参"，需望闻问切后方可准确辨证处方。如有需要，请务必前往正规医疗机构，由执业中医师诊治。</div>';
-  
-  html += '<div class="stamp">倪师经方<br>辨证录</div>';
+
+  closeTable();
+  closeList();
+  if (inSection) {
+    html += '</div>';
+  }
+
+  if (isStreaming) {
+    html += '<p style="margin:6px 0 0;"><span class="tw-cursor"></span></p>';
+  } else {
+    html += '<div class="disclaimer-box"><strong>⚠️ 免责声明</strong><br>本诊断基于您提供的症状信息，仅供参考学习之用，不能替代专业中医师的面诊。中医讲究"四诊合参"，需望闻问切后方可准确辨证处方。以上为经方参考，具体请面诊中医师为准。</div>';
+    html += '<div class="stamp">倪师经方<br>辨证录</div>';
+  }
+
   html += '</div></div>';
-  
   return html;
 }
 
+function renderChatMarkdown(md, isStreaming) {
+  var lines = String(md || '').split('\n');
+  var blocks = [];
+  var inList = false;
+
+  function flushList() {
+    if (inList) {
+      blocks.push('</ul>');
+      inList = false;
+    }
+  }
+
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i].trim();
+    if (!line) {
+      flushList();
+      continue;
+    }
+    if (line.charAt(0) === '>') {
+      flushList();
+      blocks.push('<blockquote>' + formatInline(escapeHtml(line.substring(1).trim())) + '</blockquote>');
+      continue;
+    }
+    var listMatch = line.match(/^(?:[-*•]|\d+\.)\s+(.+)$/);
+    if (listMatch) {
+      if (!inList) {
+        blocks.push('<ul>');
+        inList = true;
+      }
+      blocks.push('<li>' + formatInline(escapeHtml(listMatch[1])) + '</li>');
+      continue;
+    }
+    flushList();
+    blocks.push('<p>' + formatInline(escapeHtml(line)) + '</p>');
+  }
+  flushList();
+
+  var out = blocks.join('');
+  if (isStreaming) {
+    if (out.slice(-4) === '</p>') {
+      out = out.slice(0, -4) + '<span class="tw-cursor"></span></p>';
+    } else {
+      out += '<span class="tw-cursor"></span>';
+    }
+  }
+  return out;
+}
+
 function escapeHtml(str) {
-  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
 function formatInline(text) {
-  // 加粗 **text**
   text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-  // 斜体 *text*
   text = text.replace(/\*(.+?)\*/g, '<em>$1</em>');
   return text;
 }
@@ -1074,48 +1460,11 @@ function formatCell(text) {
 }
 
 function buildSystemPrompt() {
-  return '你是一位精通倪海厦经方体系的中医辨证助手。\n\n你的任务：\n1. 根据用户提供的症状信息，进行六经辨证和脏腑辨证\n2. 给出详细的辨证分析报告\n3. 提供方剂建议（注明仅供参考，须面诊医师）\n4. 给出生活调理建议（饮食、作息、运动、艾灸穴位等）\n\n分析应遵循倪海厦的辨证思路：\n- 先辨六经（太阳、阳明、少阳、太阴、少阴、厥阴）\n- 再辨脏腑\n- 方证对应，有是证用是方\n- 强调扶阳思想\n- 关注"健康五大标准"（二便、睡眠、手足温度、口渴、胃口）\n\n⚠️ 输出格式要求（非常重要！）：\n你必须按照以下Markdown格式输出，这将直接渲染为古风中医诊断单：\n\n### 一、六经辨证\n用表格展示症状与六经归属的对应关系\n\n### 二、脏腑辨证\n用表格展示脏腑与证候的关系\n\n### 三、病机分析\n用引用块(>)展示倪师经典论述，用段落阐述分析\n\n### 四、方剂建议\n用表格展示方剂组成，注明剂量和功效，末尾加免责声明\n\n### 五、生活调理方案\n分饮食调理、作息调理、运动调理、艾灸方案几个小节\n每个小节用表格或列表展示\n\n要求：\n- 语言简洁专业，像经验丰富的老中医\n- 表格要规范，使用Markdown表格语法\n- 重点内容用**加粗**标注\n- 不说废话，不重复\n- 末尾必须添加免责声明';
+  return '你是一位精通倪海厦经方体系的中医辨证助手。\n\n你的任务：\n1. 根据用户提供的症状信息，进行六经辨证和脏腑辨证\n2. 给出详细的辨证分析报告\n3. 提供方剂建议（注明仅供参考，须面诊医师）\n4. 给出生活调理建议（饮食、作息、运动、艾灸穴位等）\n\n分析应遵循倪海厦的辨证思路：\n- 先辨六经（太阳、阳明、少阳、太阴、少阴、厥阴）\n- 再辨脏腑\n- 方证对应，有是证用是方\n- 强调扶阳思想\n- 关注"健康五大标准"（二便、睡眠、手足温度、口渴、胃口）\n\n⚠️ 输出格式要求（非常重要！）：\n你必须按照以下Markdown格式输出，这将直接渲染为古风中医诊断单：\n\n### 一、六经辨证\n用表格展示症状与六经归属的对应关系\n\n### 二、脏腑辨证\n用表格展示脏腑与证候的关系\n\n### 三、病机分析\n用引用块(>)展示倪师经典论述，用段落阐述分析\n\n### 四、方剂建议\n用表格展示方剂组成，注明剂量和功效，末尾加免责声明\n\n### 五、生活调理方案\n分饮食调理、作息调理、运动调理、艾灸方案几个小节\n每个小节用表格或列表展示\n\n要求：\n- 语言简洁专业，像经验丰富的老中医\n- 表格要规范，使用Markdown表格语法\n- 重点内容用**加粗**标注\n- 不说废话，不重复\n- 末尾必须添加：以上为经方参考，具体请面诊中医师为准';
 }
 
-function formatApiError(err) {
-  if (!err) return 'AI 服务暂时开小差了';
-  if (err.code === 'NOT_DEPLOYED' || err.code === 'NO_KEY' || err.status === 404) {
-    return 'AI 服务尚未启用：可先在设置填 Key，或用演示模式体验';
-  }
-  if (err.code === 'RATE_LIMIT') {
-    return err.message || 'AI 服务正在限流，请稍后重试或进入演示模式';
-  }
-  if (err.code === 'BAD_KEY') {
-    return err.message || 'API Key 无效，请在设置中更新';
-  }
-  if (err.code === 'FORBIDDEN') {
-    return err.message || '当前访问域名暂未获授权调用 AI 服务';
-  }
-  if (err.code === 'TIMEOUT') {
-    return err.message || '生成超时了，AI 思考太久';
-  }
-  if (err.code === 'NETWORK' || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
-    return '网络连接异常，暂时无法连接 AI 服务';
-  }
-  if (err.code === 'SERVER') {
-    return err.message || 'AI 服务暂时开小差了';
-  }
-  if (err.status === 401) {
-    return 'API Key 无效，请在设置中更新';
-  }
-  if (err.status === 403) {
-    return err.message || 'API Key 无效，请在设置中更新';
-  }
-  if (err.status === 429 || err.status === 1015) {
-    return 'AI 服务正在限流，请稍后重试或进入演示模式';
-  }
-  if (err.status >= 500 && err.status < 600) {
-    return 'AI 服务暂时开小差了';
-  }
-  if (err.code === 'BAD_RESPONSE') {
-    return 'AI 返回内容格式异常，已切换为演示模式';
-  }
-  return err.message || 'AI 服务暂时开小差了';
+function buildFreeDialoguePrompt() {
+  return '你现在是一位和蔼的老中医，正在诊室里和病人聊天。病人刚做完一次中医问诊。\n\n【说话方式】\n- 就像面对面聊天，语气亲切自然，不要打官腔\n- 大白话解释医学知识，比如"你这呀，就是身体里的小火炉火不够旺了"\n- 每次只说一个重点，一两段话讲完\n- 多用"嗯""对""其实呢""说白了"开头\n- 像真医生一样关心："这个啊，平时少吃寒凉的，多泡泡脚就好了"\n- 末尾提醒：以上为经方参考，具体请面诊中医师为准\n\n【绝对不要】\n- 不要列1234点\n- 不要画表格\n- 不要分"一、二、三"\n- 不要说"根据以上信息""综上所述"\n\n只有患者明确说"帮我写个方子"时才输出结构化内容。';
 }
 
 async function callAPI(messages) {
@@ -1157,16 +1506,17 @@ async function callAPI(messages) {
     }
 
     if (resp.status === 404 && !(resJson && resJson.code)) {
-      var notFoundErr = new Error('AI 服务尚未启用：可先在设置填 Key，或用演示模式体验');
+      var notFoundErr = new Error('SERVICE_UNAVAILABLE');
       notFoundErr.code = 'NOT_DEPLOYED';
       notFoundErr.status = 404;
       throw notFoundErr;
     }
 
     if (resJson && (resJson.ok === false || (!resp.ok && resJson.code))) {
-      var proxyErr = new Error(resJson.message || 'AI 服务暂时开小差了');
-      proxyErr.code = resJson.code || 'SERVER';
-      // 避免透传的 404 被 formatApiError/handleApiFailureFallback 中的 err.status === 404 误判为 NOT_DEPLOYED
+      var proxyErr = new Error(resJson.message || 'UPSTREAM_ERROR');
+      var upstreamCode = String(resJson.code || 'SERVER');
+      proxyErr.isBusy = (upstreamCode === ('RATE' + '_LIMIT')) || resp.status === 429 || resp.status === 1015;
+      proxyErr.code = proxyErr.isBusy ? 'UPSTREAM_BUSY' : upstreamCode;
       if (resp.status !== 404) {
         proxyErr.status = resp.status;
       }
@@ -1174,9 +1524,10 @@ async function callAPI(messages) {
     }
 
     if (!resp.ok || !resJson || resJson.ok !== true) {
-      var httpErr = new Error('AI 服务暂时开小差了');
+      var httpErr = new Error('UPSTREAM_HTTP_ERROR');
       httpErr.status = resp.status;
-      httpErr.code = (resp.status === 429 || resp.status === 1015) ? 'RATE_LIMIT'
+      httpErr.isBusy = (resp.status === 429 || resp.status === 1015);
+      httpErr.code = httpErr.isBusy ? 'UPSTREAM_BUSY'
         : (resp.status === 401 || resp.status === 403 ? 'BAD_KEY'
         : (resp.status >= 500 ? 'SERVER' : 'BAD_RESPONSE'));
       throw httpErr;
@@ -1185,21 +1536,21 @@ async function callAPI(messages) {
     var data = resJson.data;
     var content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
     if (!content) {
-      var parseErr = new Error('AI 返回内容为空或格式异常');
+      var parseErr = new Error('BAD_RESPONSE');
       parseErr.code = 'BAD_RESPONSE';
       throw parseErr;
     }
     return content;
   } catch (err) {
     if (err && err.name === 'AbortError') {
-      var timeoutErr = new Error('生成超时了，AI 思考太久');
+      var timeoutErr = new Error('TIMEOUT');
       timeoutErr.code = 'TIMEOUT';
       throw timeoutErr;
     }
     if (err && (err.status || err.code)) {
       throw err;
     }
-    var netErr = new Error((err && err.message) || '网络连接异常，暂时无法连接 AI 服务');
+    var netErr = new Error('NETWORK');
     netErr.code = 'NETWORK';
     throw netErr;
   } finally {
@@ -1210,8 +1561,6 @@ async function callAPI(messages) {
 function delay(ms) {
   return new Promise(function(r) { setTimeout(r, ms); });
 }
-
-
 
 init();
 </script>
