@@ -69,6 +69,15 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
 .dot.done{background:var(--green);border-color:var(--green)}
 .progress-step{margin-left:auto;font-size:0.72rem;color:var(--ink-l);white-space:nowrap}
 
+.fallback-banner{display:none;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:#fff8ec;border-bottom:1px solid var(--border-l);font-size:0.78rem;color:var(--ink-mid);line-height:1.45;flex-shrink:0}
+.fallback-banner.show{display:flex}
+.fallback-banner-text{flex:1;min-width:0;word-break:break-word}
+.fallback-banner-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.btn-banner{border:1px solid var(--border);background:#fff;color:var(--red);border-radius:14px;padding:4px 10px;font-size:0.74rem;cursor:pointer;white-space:nowrap;font-family:var(--ft);transition:all 0.2s}
+.btn-banner:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.btn-banner.close{border:none;background:transparent;color:var(--ink-l);padding:2px 6px;font-size:0.95rem;line-height:1}
+.btn-banner.close:hover{background:var(--paper-d);color:var(--red)}
+
 .messages{flex:1;overflow-y:auto;padding:16px 12px;scroll-behavior:smooth;background:linear-gradient(180deg,var(--paper) 0%,var(--paper-d) 100%)}
 .messages::-webkit-scrollbar{width:4px}
 .messages::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
@@ -183,6 +192,9 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
   .diagnosis-sheet .sheet-body{padding:10px 12px}
   .diagnosis-sheet table{font-size:0.76rem}
   .diagnosis-sheet th,.diagnosis-sheet td{padding:5px 7px}
+  .fallback-banner{padding:8px 12px;flex-wrap:wrap}
+  .fallback-banner-text{flex:1 1 100%}
+  .fallback-banner-actions{margin-left:auto}
 }
 @media(min-height:800px) and (max-width:600px){
   .w-seal{width:70px;height:70px;font-size:2.2rem}
@@ -222,6 +234,13 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
       <div class="progress-dots" id="progressDots"></div>
       <span class="progress-step" id="progressText"></span>
     </div>
+    <div class="fallback-banner" id="fallbackBanner" role="status" aria-live="polite">
+      <span class="fallback-banner-text" id="fallbackBannerText"></span>
+      <div class="fallback-banner-actions">
+        <button class="btn-banner" id="retryRealAiBtn" type="button" onclick="retryRealAI()">🔄 重试真实 AI</button>
+        <button class="btn-banner close" type="button" onclick="hideFallbackBanner()" aria-label="关闭提示">×</button>
+      </div>
+    </div>
     <div class="messages" id="messages"></div>
     <div class="input-bar">
       <div class="input-row">
@@ -244,23 +263,25 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
     </div>
     <div class="modal-notice" id="settingsStatusBanner"></div>
     <div class="form-group">
-      <label for="apiKey">Agnes API Key</label>
+      <label for="apiKey">Agnes API Key（可选）</label>
       <div class="input-wrap">
-        <input type="password" id="apiKey" placeholder="请填入您的 Agnes API Key" autocomplete="off" spellcheck="false">
+        <input type="password" id="apiKey" placeholder="留空则使用系统默认通道" autocomplete="off" spellcheck="false">
         <button class="icon-toggle" type="button" id="toggleKeyBtn" onclick="toggleKeyVisibility()" title="显示或隐藏 Key">👁️</button>
       </div>
-      <div class="form-hint">仅保存在本浏览器（localStorage），不会上传到项目服务器。</div>
+      <div class="form-hint">高级：填入你自己的 Agnes Key 将优先使用；留空则使用系统默认通道（Key 仅保存在本浏览器 localStorage）。</div>
     </div>
     <div class="form-group">
-      <label for="apiBase">API 接口地址（Base URL）</label>
-      <input type="text" id="apiBase" placeholder="https://apihub.agnes-ai.cn/v1" autocomplete="off" spellcheck="false">
+      <label for="apiBase">API 接口地址（Base URL，可选）</label>
+      <input type="text" id="apiBase" placeholder="留空则使用系统默认地址" autocomplete="off" spellcheck="false">
     </div>
     <div class="form-group">
-      <label for="modelSelect">模型名称（Model）</label>
-      <input type="text" id="modelSelect" list="modelPresets" placeholder="agnes-2.5-flash" autocomplete="off" spellcheck="false">
+      <label for="modelSelect">模型名称（Model，可选）</label>
+      <input type="text" id="modelSelect" list="modelPresets" placeholder="留空则使用系统默认模型（Agnes 3.0）" autocomplete="off" spellcheck="false">
       <datalist id="modelPresets">
+        <option value="agnes-3.0-flash"></option>
         <option value="agnes-2.5-flash"></option>
       </datalist>
+      <div class="form-hint">仅在使用个人 Key 时生效；留空将自动采用系统默认配置。</div>
     </div>
     <div class="settings-feedback" id="settingsFeedback"></div>
     <div class="modal-actions">
@@ -289,10 +310,11 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
 </div>
 
 <script>
-var DEFAULT_BASE = 'https://apihub.agnes-ai.cn/v1';
-var DEFAULT_MODEL = 'agnes-2.5-flash';
+var API_PROXY_PATH = '/api/chat';
+var DEFAULT_BASE = '';
+var DEFAULT_MODEL = '';
 var DEFAULT_KEY = '';
-var API_TIMEOUT_MS = 45000;
+var API_TIMEOUT_MS = 65000;
 
 function readStorage(key) {
   try { return (localStorage.getItem(key) || '').trim(); } catch (e) { return ''; }
@@ -315,6 +337,9 @@ var conversationHistory = [];
 var currentStep = 0;
 var isProcessing = false;
 var isDemoMode = false;
+var isAutoDemoFallback = false;
+var consecutiveApiFailures = 0;
+var lastFailedContext = null;
 var pendingStartConsult = false;
 
 var QUESTIONS = [
@@ -365,13 +390,27 @@ function init() {
 function updateSettingsStatusBanner() {
   var banner = document.getElementById('settingsStatusBanner');
   if (!banner) return;
+  banner.className = 'modal-notice ok';
   if (hasApiKey()) {
-    banner.className = 'modal-notice ok';
-    banner.textContent = '已配置 Agnes API Key（仅保存在本浏览器，不会上传）。可直接启用 AI 实时辨证。';
+    banner.textContent = '已启用个人 Agnes API Key（优先使用，仅保存在本浏览器）。清空后将自动切回系统默认通道。';
   } else {
-    banner.className = 'modal-notice';
-    banner.textContent = 'AI 接口未配置：请在设置中填入 Agnes API Key（仅保存在本浏览器，不会上传）';
+    banner.textContent = '当前使用系统默认 AI 通道（免填 Key 开箱即用）。下方个人 Key 为高级可选项。';
   }
+}
+
+function showFallbackBanner(message) {
+  var banner = document.getElementById('fallbackBanner');
+  var textEl = document.getElementById('fallbackBannerText');
+  if (!banner || !textEl) return;
+  textEl.textContent = message;
+  banner.classList.add('show');
+}
+
+function hideFallbackBanner() {
+  var banner = document.getElementById('fallbackBanner');
+  var textEl = document.getElementById('fallbackBannerText');
+  if (banner) banner.classList.remove('show');
+  if (textEl) textEl.textContent = '';
 }
 
 function loadConfig() {
@@ -420,9 +459,9 @@ function toggleKeyVisibility() {
 }
 
 function saveConfig() {
-  var baseVal = (document.getElementById('apiBase').value || '').trim().replace(/\/+$/, '') || DEFAULT_BASE;
+  var baseVal = (document.getElementById('apiBase').value || '').trim().replace(/\/+$/, '');
   var keyVal = (document.getElementById('apiKey').value || '').trim();
-  var modelVal = (document.getElementById('modelSelect').value || '').trim() || DEFAULT_MODEL;
+  var modelVal = (document.getElementById('modelSelect').value || '').trim();
 
   config.base = baseVal;
   config.key = keyVal;
@@ -432,15 +471,20 @@ function saveConfig() {
   writeStorage('tcm_api_key', keyVal);
   writeStorage('tcm_model', modelVal);
 
-  if (keyVal) isDemoMode = false;
+  isDemoMode = false;
+  isAutoDemoFallback = false;
+  consecutiveApiFailures = 0;
+  hideFallbackBanner();
   loadConfig();
 
   var fb = document.getElementById('settingsFeedback');
   if (fb) {
-    fb.textContent = keyVal ? '✅ 已保存（Key 仅存本浏览器）' : '✅ 已保存（未填 Key，可使用演示模式）';
+    fb.textContent = keyVal
+      ? '✅ 已保存（将优先使用您的个人 Agnes Key）'
+      : '✅ 已保存（将使用系统默认 AI 通道）';
   }
 
-  if (pendingStartConsult && keyVal) {
+  if (pendingStartConsult) {
     pendingStartConsult = false;
     closeSettings();
     beginConsultSession(false);
@@ -452,9 +496,13 @@ function clearApiKey() {
   writeStorage('tcm_api_key', '');
   var keyEl = document.getElementById('apiKey');
   if (keyEl) keyEl.value = '';
+  isDemoMode = false;
+  isAutoDemoFallback = false;
+  consecutiveApiFailures = 0;
+  hideFallbackBanner();
   updateSettingsStatusBanner();
   var fb = document.getElementById('settingsFeedback');
-  if (fb) fb.textContent = '已清空本浏览器保存的 API Key';
+  if (fb) fb.textContent = '已清空个人 Key，将自动使用系统默认 AI 通道';
 }
 
 function continueWithDemo() {
@@ -465,6 +513,8 @@ function continueWithDemo() {
 function continueWithDemoFromSettings() {
   pendingStartConsult = false;
   closeSettings();
+  isAutoDemoFallback = false;
+  hideFallbackBanner();
   var chatVisible = document.getElementById('chatContainer').classList.contains('active');
   if (!chatVisible) {
     beginConsultSession(true);
@@ -476,6 +526,10 @@ function continueWithDemoFromSettings() {
 
 function beginConsultSession(useDemo) {
   isDemoMode = Boolean(useDemo);
+  isAutoDemoFallback = false;
+  consecutiveApiFailures = 0;
+  lastFailedContext = null;
+  hideFallbackBanner();
   document.getElementById('welcomeScreen').style.display = 'none';
   document.getElementById('chatContainer').style.display = 'flex';
   document.getElementById('chatContainer').classList.add('active');
@@ -491,19 +545,18 @@ function beginConsultSession(useDemo) {
 }
 
 function startConsult() {
-  if (!hasApiKey() && !isDemoMode) {
-    document.getElementById('noKeyModal').classList.add('open');
-    return;
-  }
   beginConsultSession(isDemoMode);
 }
 
 function restartConsult() {
   if (!confirm('确定要重新开始问诊吗？当前对话记录将被清空。')) return;
-  if (!hasApiKey() && !isDemoMode) {
-    document.getElementById('noKeyModal').classList.add('open');
-    return;
+  if (isAutoDemoFallback) {
+    isDemoMode = false;
+    isAutoDemoFallback = false;
   }
+  consecutiveApiFailures = 0;
+  lastFailedContext = null;
+  hideFallbackBanner();
   document.getElementById('messages').innerHTML = '';
   conversationHistory = [];
   currentStep = 0;
@@ -755,7 +808,7 @@ function buildDemoDiagnosisMarkdown() {
     '',
     '### 四、方剂建议',
     '**演示模式说明**：未连接实时 AI 且未经执业医师脉舌面诊，系统不输出具体用药处方与剂量，以免误导。',
-    '若后续希望结合经方经典方向做进一步文字推演，可在右上角 **设置** 中填入您的 Agnes API Key；实际用药仍请 **以执业中医师面诊为准**。',
+    '若后续希望结合经方经典方向做进一步文字推演，可点击上方「重试真实 AI」或在右上角 **设置** 中填入您的个人 Agnes API Key；实际用药仍请 **以执业中医师面诊为准**。',
     '',
     '### 五、生活调理方案',
     '**饮食调理**：顺应脾胃喜温恶寒之性，三餐定时定量，少食生冷冰饮、油腻厚味及夜宵。',
@@ -766,7 +819,7 @@ function buildDemoDiagnosisMarkdown() {
 }
 
 function buildDemoFreeDialogueReply(userText) {
-  return '嗯，您提到的「' + userText + '」我记下啦。不过呢，现在页面正处在演示模式里，没有连接 AI，也没法替您把脉看舌头。说白了，平时先把作息规矩好、少吃冰凉生冷的、饭吃七分饱就是最稳妥的养护；真要针对具体症状辨证开方，还是得以执业中医师现场面诊为准。如果您有自己的 Agnes API Key，随时点右上角「⚙️ 设置」填进去，就能开启实时 AI 对话啦。';
+  return '嗯，您提到的「' + userText + '」我记下啦。不过呢，现在页面正处在演示模式里，没有连接 AI，也没法替您把脉看舌头。说白了，平时先把作息规矩好、少吃冰凉生冷的、饭吃七分饱就是最稳妥的养护；真要针对具体症状辨证开方，还是得以执业中医师现场面诊为准。如果希望连接真实 AI 对话，可以点击上方「🔄 重试真实 AI」，或在右上角「⚙️ 设置」中填入个人 Key 优先使用。';
 }
 
 async function runWithLock(fn) {
@@ -781,41 +834,65 @@ async function runWithLock(fn) {
   }
 }
 
-async function retryAnalysis() {
-  await runWithLock(sendToAnalysis);
-}
-
-async function switchToDemoAndRunAnalysis() {
+async function retryRealAI() {
   if (isProcessing) return;
+  var ctx = lastFailedContext;
+  isDemoMode = false;
+  isAutoDemoFallback = false;
+  if (!ctx) {
+    hideFallbackBanner();
+    consecutiveApiFailures = 0;
+    return;
+  }
+  if (ctx.type === 'analysis') {
+    await runWithLock(function() {
+      return sendToAnalysis({ isRetry: true });
+    });
+  } else if (ctx.type === 'dialogue') {
+    await runWithLock(function() {
+      return handleFreeDialogue(ctx.text, { isRetry: true });
+    });
+  }
+}
+
+async function handleApiFailureFallback(err, failCtx) {
+  consecutiveApiFailures += 1;
   isDemoMode = true;
-  addBotMessage('已切换为演示模式（不调用 AI），正在生成经方预设走查单... ⏳', [], false);
-  await retryAnalysis();
-}
+  isAutoDemoFallback = true;
+  lastFailedContext = { type: failCtx.type, text: failCtx.text };
 
-async function retryFreeDialogue(userText) {
-  await runWithLock(function() { return handleFreeDialogue(userText); });
-}
+  var reason = formatApiError(err);
+  var isUnavailable = Boolean(err && (err.code === 'NOT_DEPLOYED' || err.code === 'NO_KEY' || err.status === 404));
+  var isRepeated = consecutiveApiFailures >= 2;
 
-async function switchToDemoAndReply(userText) {
-  if (isProcessing) return;
-  isDemoMode = true;
-  addBotMessage('已切换为演示模式（不调用 AI）。', [], false);
-  await retryFreeDialogue(userText);
-}
+  if (!isRepeated) {
+    var bannerText = isUnavailable
+      ? reason
+      : reason + '（已自动切换为演示模式，可点击右侧重试）';
+    showFallbackBanner(bannerText);
 
-async function sendToAnalysis() {
-  if (!hasApiKey() && !isDemoMode) {
-    removeTyping();
-    addBotActionMessage(
-      'AI 接口未配置：请在设置中填入 Agnes API Key（仅保存在本浏览器，不会上传），或切换为演示模式继续完成辨证走查。',
-      [
-        { label: '⚙️ 打开设置', onClick: function() { openSettings(); } },
-        { label: '📋 切换演示模式', onClick: function() { switchToDemoAndRunAnalysis(); } }
-      ]
-    );
+    if (failCtx.type === 'analysis') {
+      if (DEMO_STEP_GUIDES[QUESTIONS.length - 1]) {
+        addBotMessage(DEMO_STEP_GUIDES[QUESTIONS.length - 1], [], false);
+      }
+      var demoHtml = renderDiagnosisSheet(buildDemoDiagnosisMarkdown());
+      addBotMessage(demoHtml, [], true);
+      currentStep = -1;
+    } else if (failCtx.type === 'dialogue') {
+      addBotMessage(buildDemoFreeDialogueReply(failCtx.text), [], false);
+    }
     return;
   }
 
+  // 连续失败不再打扰：仅更新顶部温和提示，不重复弹出弹窗或刷屏输出
+  showFallbackBanner(isUnavailable ? reason : reason + '（已保持演示模式）');
+  if (failCtx.type === 'dialogue' && !failCtx.isRetry) {
+    addBotMessage(buildDemoFreeDialogueReply(failCtx.text), [], false);
+  }
+}
+
+async function sendToAnalysis(opts) {
+  var isRetry = Boolean(opts && opts.isRetry);
   showTyping();
   if (isDemoMode) {
     await delay(500);
@@ -835,6 +912,10 @@ async function sendToAnalysis() {
   try {
     var response = await callAPI(messages);
     removeTyping();
+    consecutiveApiFailures = 0;
+    isAutoDemoFallback = false;
+    lastFailedContext = null;
+    hideFallbackBanner();
     // 将AI返回的markdown转换为诊断单HTML
     var html = renderDiagnosisSheet(response);
     addBotMessage(html, [], true);
@@ -842,32 +923,17 @@ async function sendToAnalysis() {
     currentStep = -1;
   } catch (err) {
     removeTyping();
-    addBotActionMessage(
-      '⚠️ ' + formatApiError(err),
-      [
-        { label: '🔄 重试分析', onClick: function() { retryAnalysis(); } },
-        { label: '📋 切换演示模式', onClick: function() { switchToDemoAndRunAnalysis(); } }
-      ]
-    );
+    await handleApiFailureFallback(err, { type: 'analysis', isRetry: isRetry });
   }
 }
 // 自由对话模式处理
-async function handleFreeDialogue(userText) {
+async function handleFreeDialogue(userText, opts) {
+  var isRetry = Boolean(opts && opts.isRetry);
   if (isDemoMode) {
     showTyping();
     await delay(350);
     removeTyping();
     addBotMessage(buildDemoFreeDialogueReply(userText), [], false);
-    return;
-  }
-  if (!hasApiKey()) {
-    addBotActionMessage(
-      'AI 接口未配置：请在设置中填入 Agnes API Key（仅保存在本浏览器，不会上传），或切换为演示模式继续。',
-      [
-        { label: '⚙️ 打开设置', onClick: function() { openSettings(); } },
-        { label: '📋 切换演示模式', onClick: function() { switchToDemoAndReply(userText); } }
-      ]
-    );
     return;
   }
   showTyping();
@@ -879,16 +945,14 @@ async function handleFreeDialogue(userText) {
   try {
     var response = await callAPI(messages);
     removeTyping();
+    consecutiveApiFailures = 0;
+    isAutoDemoFallback = false;
+    lastFailedContext = null;
+    hideFallbackBanner();
     addBotMessage(response, [], false);
   } catch (err) {
     removeTyping();
-    addBotActionMessage(
-      '⚠️ ' + formatApiError(err),
-      [
-        { label: '🔄 重试提问', onClick: function() { retryFreeDialogue(userText); } },
-        { label: '📋 切换演示模式', onClick: function() { switchToDemoAndReply(userText); } }
-      ]
-    );
+    await handleApiFailureFallback(err, { type: 'dialogue', text: userText, isRetry: isRetry });
   }
 }
 
@@ -1013,45 +1077,61 @@ function buildSystemPrompt() {
   return '你是一位精通倪海厦经方体系的中医辨证助手。\n\n你的任务：\n1. 根据用户提供的症状信息，进行六经辨证和脏腑辨证\n2. 给出详细的辨证分析报告\n3. 提供方剂建议（注明仅供参考，须面诊医师）\n4. 给出生活调理建议（饮食、作息、运动、艾灸穴位等）\n\n分析应遵循倪海厦的辨证思路：\n- 先辨六经（太阳、阳明、少阳、太阴、少阴、厥阴）\n- 再辨脏腑\n- 方证对应，有是证用是方\n- 强调扶阳思想\n- 关注"健康五大标准"（二便、睡眠、手足温度、口渴、胃口）\n\n⚠️ 输出格式要求（非常重要！）：\n你必须按照以下Markdown格式输出，这将直接渲染为古风中医诊断单：\n\n### 一、六经辨证\n用表格展示症状与六经归属的对应关系\n\n### 二、脏腑辨证\n用表格展示脏腑与证候的关系\n\n### 三、病机分析\n用引用块(>)展示倪师经典论述，用段落阐述分析\n\n### 四、方剂建议\n用表格展示方剂组成，注明剂量和功效，末尾加免责声明\n\n### 五、生活调理方案\n分饮食调理、作息调理、运动调理、艾灸方案几个小节\n每个小节用表格或列表展示\n\n要求：\n- 语言简洁专业，像经验丰富的老中医\n- 表格要规范，使用Markdown表格语法\n- 重点内容用**加粗**标注\n- 不说废话，不重复\n- 末尾必须添加免责声明';
 }
 
-function normalizeBaseUrl(url) {
-  return (url || DEFAULT_BASE).trim().replace(/\/+$/, '');
-}
-
 function formatApiError(err) {
-  if (!err) return '请求遇到了一点小问题，请稍后重试或切换为演示模式。';
-  if (err.code === 'NO_KEY') {
-    return 'AI 接口未配置：请在设置中填入 Agnes API Key（仅保存在本浏览器，不会上传），或切换为演示模式继续。';
+  if (!err) return 'AI 服务暂时开小差了';
+  if (err.code === 'NOT_DEPLOYED' || err.code === 'NO_KEY' || err.status === 404) {
+    return 'AI 服务尚未启用：可先在设置填 Key，或用演示模式体验';
+  }
+  if (err.code === 'RATE_LIMIT') {
+    return err.message || 'AI 服务正在限流，请稍后重试或进入演示模式';
+  }
+  if (err.code === 'BAD_KEY') {
+    return err.message || 'API Key 无效，请在设置中更新';
+  }
+  if (err.code === 'FORBIDDEN') {
+    return err.message || '当前访问域名暂未获授权调用 AI 服务';
   }
   if (err.code === 'TIMEOUT') {
-    return '请求超时了（超过 45 秒未收到回复），可能是网络较慢或服务器繁忙。您可以点击重试，或先切换为演示模式体验。';
+    return err.message || '生成超时了，AI 思考太久';
   }
   if (err.code === 'NETWORK' || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
-    return '网络似乎断开了或接口暂时连不上（请检查网络连接或接口地址）。您可以点击重试，或切换为演示模式继续。';
+    return '网络连接异常，暂时无法连接 AI 服务';
   }
-  if (err.status === 401 || err.status === 403) {
-    return 'API Key 可能无效、过期或权限不足（错误码 ' + err.status + '），请在右上角「⚙️ 设置」中核对 Key，或切换为演示模式继续。';
+  if (err.code === 'SERVER') {
+    return err.message || 'AI 服务暂时开小差了';
   }
-  if (err.status === 429) {
-    return '当前请求太频繁或额度暂时用完（错误码 429），请稍等一会儿再重试，也可以先切换为演示模式查看走查流程。';
+  if (err.status === 401) {
+    return 'API Key 无效，请在设置中更新';
+  }
+  if (err.status === 403) {
+    return err.message || 'API Key 无效，请在设置中更新';
+  }
+  if (err.status === 429 || err.status === 1015) {
+    return 'AI 服务正在限流，请稍后重试或进入演示模式';
   }
   if (err.status >= 500 && err.status < 600) {
-    return 'AI 服务端暂时开小差了（错误码 ' + err.status + '），请稍后重试，或切换为演示模式继续体验。';
-  }
-  if (err.status) {
-    return 'AI 接口返回异常（错误码 ' + err.status + '），请检查设置里的接口地址与模型名称，或切换为演示模式继续。';
+    return 'AI 服务暂时开小差了';
   }
   if (err.code === 'BAD_RESPONSE') {
-    return 'AI 接口返回的数据格式异常，未能读取辨证内容。您可以点击重试，或切换为演示模式继续。';
+    return 'AI 返回内容格式异常，已切换为演示模式';
   }
-  return '调用 AI 接口时出错了（' + (err.message || '未知错误') + '），您可以点击重试或切换为演示模式。';
+  return err.message || 'AI 服务暂时开小差了';
 }
 
 async function callAPI(messages) {
-  var apiKey = (config.key || '').trim();
-  if (!apiKey) {
-    var noKeyErr = new Error('未配置 API Key');
-    noKeyErr.code = 'NO_KEY';
-    throw noKeyErr;
+  var userKey = (readStorage('tcm_api_key') || config.key || '').trim();
+  var payload = {
+    messages: messages,
+    temperature: 0.7,
+    max_tokens: 2500,
+    stream: false
+  };
+  if (userKey) {
+    payload.userKey = userKey;
+    var customBase = (readStorage('tcm_api_base') || config.base || '').trim().replace(/\/+$/, '');
+    var customModel = (readStorage('tcm_model') || config.model || '').trim();
+    if (customBase) payload.userBase = customBase;
+    if (customModel) payload.userModel = customModel;
   }
 
   var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -1061,45 +1141,61 @@ async function callAPI(messages) {
     var fetchOpts = {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + apiKey
+        'Content-Type': 'application/json'
       },
-      body: JSON.stringify({
-        model: (config.model || DEFAULT_MODEL).trim() || DEFAULT_MODEL,
-        messages: messages,
-        temperature: 0.7,
-        max_tokens: 2500
-      })
+      body: JSON.stringify(payload)
     };
     if (controller) fetchOpts.signal = controller.signal;
 
-    var resp = await fetch(normalizeBaseUrl(config.base) + '/chat/completions', fetchOpts);
-    if (!resp.ok) {
-      var errText = '';
-      try { errText = await resp.text(); } catch (e) {}
-      var httpErr = new Error('API请求失败 (' + resp.status + ')' + (errText ? ': ' + errText.slice(0, 200) : ''));
+    var resp = await fetch(API_PROXY_PATH, fetchOpts);
+    if (resp.status === 404) {
+      var notFoundErr = new Error('AI 服务尚未启用：可先在设置填 Key，或用演示模式体验');
+      notFoundErr.code = 'NOT_DEPLOYED';
+      notFoundErr.status = 404;
+      throw notFoundErr;
+    }
+
+    var resJson = null;
+    try {
+      resJson = await resp.json();
+    } catch (parseEx) {
+      resJson = null;
+    }
+
+    if (resJson && resJson.ok === false) {
+      var proxyErr = new Error(resJson.message || 'AI 服务暂时开小差了');
+      proxyErr.code = resJson.code || 'SERVER';
+      proxyErr.status = resp.status;
+      throw proxyErr;
+    }
+
+    if (!resp.ok || !resJson || resJson.ok !== true) {
+      var httpErr = new Error('AI 服务暂时开小差了');
       httpErr.status = resp.status;
+      httpErr.code = (resp.status === 429 || resp.status === 1015) ? 'RATE_LIMIT'
+        : (resp.status === 401 || resp.status === 403 ? 'BAD_KEY'
+        : (resp.status >= 500 ? 'SERVER' : 'BAD_RESPONSE'));
       throw httpErr;
     }
 
-    var data = await resp.json();
+    var data = resJson.data;
     var content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
     if (!content) {
-      var parseErr = new Error('接口返回内容为空或格式异常');
+      var parseErr = new Error('AI 返回内容为空或格式异常');
       parseErr.code = 'BAD_RESPONSE';
       throw parseErr;
     }
     return content;
   } catch (err) {
     if (err && err.name === 'AbortError') {
-      var timeoutErr = new Error('请求超时');
+      var timeoutErr = new Error('生成超时了，AI 思考太久');
       timeoutErr.code = 'TIMEOUT';
       throw timeoutErr;
     }
     if (err && (err.status || err.code)) {
       throw err;
     }
-    var netErr = new Error((err && err.message) || '网络连接失败');
+    var netErr = new Error((err && err.message) || '网络连接异常，暂时无法连接 AI 服务');
     netErr.code = 'NETWORK';
     throw netErr;
   } finally {
