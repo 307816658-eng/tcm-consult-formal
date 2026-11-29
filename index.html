@@ -1148,12 +1148,6 @@ async function callAPI(messages) {
     if (controller) fetchOpts.signal = controller.signal;
 
     var resp = await fetch(API_PROXY_PATH, fetchOpts);
-    if (resp.status === 404) {
-      var notFoundErr = new Error('AI 服务尚未启用：可先在设置填 Key，或用演示模式体验');
-      notFoundErr.code = 'NOT_DEPLOYED';
-      notFoundErr.status = 404;
-      throw notFoundErr;
-    }
 
     var resJson = null;
     try {
@@ -1162,10 +1156,20 @@ async function callAPI(messages) {
       resJson = null;
     }
 
-    if (resJson && resJson.ok === false) {
+    if (resp.status === 404 && !(resJson && resJson.code)) {
+      var notFoundErr = new Error('AI 服务尚未启用：可先在设置填 Key，或用演示模式体验');
+      notFoundErr.code = 'NOT_DEPLOYED';
+      notFoundErr.status = 404;
+      throw notFoundErr;
+    }
+
+    if (resJson && (resJson.ok === false || (!resp.ok && resJson.code))) {
       var proxyErr = new Error(resJson.message || 'AI 服务暂时开小差了');
       proxyErr.code = resJson.code || 'SERVER';
-      proxyErr.status = resp.status;
+      // 避免透传的 404 被 formatApiError/handleApiFailureFallback 中的 err.status === 404 误判为 NOT_DEPLOYED
+      if (resp.status !== 404) {
+        proxyErr.status = resp.status;
+      }
       throw proxyErr;
     }
 

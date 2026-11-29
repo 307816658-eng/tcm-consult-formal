@@ -1,11 +1,13 @@
 const UPSTREAM_TIMEOUT_MS = 60000;
 
-function readEnv() {
-  const env = typeof process !== 'undefined' && process && process.env ? process.env : {};
+function readEnv(cfEnv) {
+  const procEnv = typeof process !== 'undefined' && process && process.env ? process.env : {};
+  const src = cfEnv && typeof cfEnv === 'object' ? cfEnv : {};
+  const pick = (key) => String(src[key] || '').trim() || String(procEnv[key] || '').trim();
   return {
-    apiKey: String(env.AGNES_API_KEY || '').trim(),
-    baseUrl: String(env.AGNES_BASE_URL || '').trim(),
-    model: String(env.AGNES_MODEL || '').trim(),
+    apiKey: pick('AGNES_API_KEY'),
+    baseUrl: pick('AGNES_BASE_URL'),
+    model: pick('AGNES_MODEL'),
   };
 }
 
@@ -186,7 +188,7 @@ export async function onRequest(context) {
   const cleanUserBase = typeof body.userBase === 'string' ? body.userBase.trim() : '';
   const cleanUserModel = typeof body.userModel === 'string' ? body.userModel.trim() : '';
 
-  const env = readEnv();
+  const env = readEnv(context.env);
 
   let targetKey;
   let targetBase;
