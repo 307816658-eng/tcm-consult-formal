@@ -317,6 +317,7 @@ var API_TIMEOUT_MS = 22000;
 var MIN_WAITING_MS = 3200;
 var WAITING_ROTATE_MS = 800;
 var TYPEWRITER_INTERVAL_MS = 40;
+var TYPEWRITER_STALL_TIMEOUT_MS = 3000;
 var DEFAULT_INPUT_PLACEHOLDER = '例如：近期入睡困难、偶有胃胀乏力…';
 
 function readStorage(key) {
@@ -342,6 +343,7 @@ var isProcessing = false;
 var consultSessionId = 0;
 var activeWaitingTimer = null;
 var activeTypewriterTimer = null;
+var activeTypewriterWatchdog = null;
 var activeTypewriterCancel = null;
 
 var QUESTIONS = [
@@ -554,14 +556,22 @@ function clearApiKey() {
   if (fb) fb.textContent = '已清空个人 Key，将自动使用系统默认 AI 通道';
 }
 
-function clearActiveTimers() {
+function stopWaitingTimer() {
   if (activeWaitingTimer) {
     clearInterval(activeWaitingTimer);
     activeWaitingTimer = null;
   }
+}
+
+function clearActiveTimers() {
+  stopWaitingTimer();
   if (activeTypewriterTimer) {
     clearTimeout(activeTypewriterTimer);
     activeTypewriterTimer = null;
+  }
+  if (activeTypewriterWatchdog) {
+    clearInterval(activeTypewriterWatchdog);
+    activeTypewriterWatchdog = null;
   }
   if (activeTypewriterCancel) {
     var cancelFn = activeTypewriterCancel;
@@ -739,7 +749,7 @@ function showWaitingRitual() {
   activeWaitingTimer = setInterval(function() {
     var el = document.getElementById('waitingStatusText');
     if (!el) {
-      clearActiveTimers();
+      stopWaitingTimer();
       return;
     }
     idx = (idx + 1) % WAITING_STATUS_MESSAGES.length;
@@ -1162,11 +1172,17 @@ async function executeWithWaitingRitual(apiMessages, sessionId, fallbackBuilder)
   return { text: fallbackBuilder(), fromEngine: true };
 }
 
-function isBlockWholeLine(trimmedLine) {
+function isListMarkerLine(lineText) {
+  // 仅当 - / * / + / • 或数字序号位于行首（可选前导空白后）且后接空白符时，才判定为列表行；段落中间的 * 一律不触发
+  return /^\s*(?:[-*+•]|\d+\.)\s+/.test(String(lineText || ''));
+}
+
+function isBlockWholeLine(trimmedLine, isAtLineStart) {
   if (!trimmedLine) return false;
+  if (isAtLineStart === false) return false;
   if (trimmedLine.charAt(0) === '|') return true;
   if (/^#{1,6}/.test(trimmedLine)) return true;
-  if (/^(?:[-*•]|\d+\.)\s+/.test(trimmedLine)) return true;
+  if (isListMarkerLine(trimmedLine)) return true;
   if (/^---+$/.test(trimmedLine)) return true;
   return false;
 }
@@ -1186,16 +1202,18 @@ function nextTypewriterPos(text, i, chunkSize) {
   if (i >= len) return len;
 
   var lineStart = (i === 0 || text.charAt(i - 1) === '\n') ? i : (text.lastIndexOf('\n', i - 1) + 1);
+  var isAtLineStart = (lineStart === 0 || text.charAt(lineStart - 1) === '\n');
   var nlIdx = text.indexOf('\n', i);
   var lineEnd = (nlIdx === -1) ? len : nlIdx;
-  var trimmed = text.slice(lineStart, lineEnd).trim();
+  var rawLine = text.slice(lineStart, lineEnd);
+  var trimmed = rawLine.trim();
 
   if (!trimmed) {
     return (nlIdx === -1) ? len : (nlIdx + 1);
   }
 
   var nextI;
-  if (isBlockWholeLine(trimmed)) {
+  if (isBlockWholeLine(trimmed, isAtLineStart)) {
     // 表格/标题/列表块按整行完整呈现，同时跨过紧邻分隔行与空行
     nextI = (nlIdx === -1) ? len : (nlIdx + 1);
     while (nextI < len) {
@@ -1211,7 +1229,7 @@ function nextTypewriterPos(text, i, chunkSize) {
     return nextI;
   }
 
-  // 普通正文段落保持逐字打字机，但严格停在当前行尾，不跨行切进后续表格
+  // 普通正文段落保持逐字打字机（含段落内 **粗体** 等行内标记），严格停在当前行尾
   var stepBase = i;
   if (i === lineStart && text.charAt(i) === '>') {
     stepBase = i + 1;
@@ -1261,6 +1279,8 @@ async function typewriterReply(rawText, opts) {
   var chunkSize = text.length > 800 ? 10 : (text.length > 350 ? 6 : 2);
   var i = 0;
   var finished = false;
+  var lastProgressAt = Date.now();
+  var localWatchdog = null;
 
   function renderSnapshot(content, isStreaming) {
     if (looksLikeSheet) {
@@ -1278,14 +1298,29 @@ async function typewriterReply(rawText, opts) {
     }
   }
 
+  function cleanupTypewriterTimers() {
+    if (activeTypewriterTimer) {
+      clearTimeout(activeTypewriterTimer);
+      activeTypewriterTimer = null;
+    }
+    if (localWatchdog) {
+      clearInterval(localWatchdog);
+      if (activeTypewriterWatchdog === localWatchdog) {
+        activeTypewriterWatchdog = null;
+      }
+      localWatchdog = null;
+    }
+    if (activeTypewriterWatchdog) {
+      clearInterval(activeTypewriterWatchdog);
+      activeTypewriterWatchdog = null;
+    }
+  }
+
   return new Promise(function(resolve) {
     function finishAll(forceImmediateRender) {
       if (finished) return;
       finished = true;
-      if (activeTypewriterTimer) {
-        clearTimeout(activeTypewriterTimer);
-        activeTypewriterTimer = null;
-      }
+      cleanupTypewriterTimers();
       activeTypewriterCancel = null;
       if (sessionId !== undefined && sessionId !== consultSessionId) {
         if (msgs) msgs.style.scrollBehavior = '';
@@ -1302,7 +1337,9 @@ async function typewriterReply(rawText, opts) {
         }
       } catch (fallbackErr) {
         try {
-          bubble.textContent = text;
+          bubble.textContent = (text.indexOf('以上为经方参考') === -1)
+            ? (text + '\n\n以上为经方参考，具体请面诊中医师为准。')
+            : text;
         } catch (innerErr) {}
       } finally {
         if (msgs) msgs.style.scrollBehavior = '';
@@ -1313,9 +1350,30 @@ async function typewriterReply(rawText, opts) {
 
     activeTypewriterCancel = function() {
       finished = true;
+      cleanupTypewriterTimers();
       if (msgs) msgs.style.scrollBehavior = '';
       resolve();
     };
+
+    // 独立无进度超时兜底（Watchdog）：超过 3 秒无实质推进即全量渲染并收尾，与 try/catch 并列双保险
+    localWatchdog = setInterval(function() {
+      try {
+        if (finished) {
+          cleanupTypewriterTimers();
+          return;
+        }
+        if (sessionId !== undefined && sessionId !== consultSessionId) {
+          finishAll(false);
+          return;
+        }
+        if (Date.now() - lastProgressAt >= TYPEWRITER_STALL_TIMEOUT_MS) {
+          finishAll(true);
+        }
+      } catch (watchdogErr) {
+        finishAll(true);
+      }
+    }, 200);
+    activeTypewriterWatchdog = localWatchdog;
 
     function step() {
       activeTypewriterTimer = null;
@@ -1326,18 +1384,30 @@ async function typewriterReply(rawText, opts) {
           return;
         }
 
-        i = nextTypewriterPos(text, i, chunkSize);
-        var isStreaming = i < text.length;
-        var slice = isStreaming ? text.slice(0, i) : text;
-        var stickBottom = isNearBottom(msgs);
-
-        renderSnapshot(slice, isStreaming);
-        if (stickBottom) {
-          snapScrollIfNeeded(true);
+        if (Date.now() - lastProgressAt >= TYPEWRITER_STALL_TIMEOUT_MS) {
+          finishAll(true);
+          return;
         }
 
-        if (i >= text.length) {
-          finishAll(false);
+        var nextPos = nextTypewriterPos(text, i, chunkSize);
+        if (nextPos > i) {
+          i = nextPos;
+          var isStreaming = i < text.length;
+          var slice = isStreaming ? text.slice(0, i) : text;
+          var stickBottom = isNearBottom(msgs);
+
+          renderSnapshot(slice, isStreaming);
+          lastProgressAt = Date.now();
+          if (stickBottom) {
+            snapScrollIfNeeded(true);
+          }
+
+          if (i >= text.length) {
+            finishAll(false);
+            return;
+          }
+        } else if (Date.now() - lastProgressAt >= TYPEWRITER_STALL_TIMEOUT_MS) {
+          finishAll(true);
           return;
         }
 
@@ -1568,8 +1638,8 @@ function renderDiagnosisSheet(md, opts) {
       continue;
     }
 
-    // 无序或有序列表项
-    var listMatch = line.match(/^(?:[-*•]|\d+\.)\s+(.+)$/);
+    // 无序或有序列表项（仅行首标记有效）
+    var listMatch = line.match(/^(?:[-*+•]|\d+\.)\s+(.+)$/);
     if (listMatch) {
       if (!inList) {
         html += '<ul>';
@@ -1634,7 +1704,7 @@ function renderChatMarkdown(md, isStreaming) {
       blocks.push('<blockquote>' + formatInline(escapeHtml(line.substring(1).trim())) + '</blockquote>');
       continue;
     }
-    var listMatch = line.match(/^(?:[-*•]|\d+\.)\s+(.+)$/);
+    var listMatch = line.match(/^(?:[-*+•]|\d+\.)\s+(.+)$/);
     if (listMatch) {
       if (!inList) {
         blocks.push('<ul>');
